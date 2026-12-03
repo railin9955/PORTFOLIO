@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>홍길동 | Portfolio</title>
+  <meta name="description" content="한국어·일본어·숫자를 다루는 사람, 홍길동의 포트폴리오" />
+  <meta property="og:title" content="홍길동 | Portfolio" />
+  <meta property="og:description" content="한국어·일본어·숫자를 다루는 사람" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header" id="header">
+    <div class="header__inner">
+      <a href="#top" class="logo">HGD<span>.</span></a>
+      <nav class="nav" id="nav">
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#career">Career</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <!-- 배경 영상: assets/hero.mp4 파일만 바꾸면 다른 영상으로 교체돼요 -->
+      <video class="hero__video" autoplay muted loop playsinline preload="auto"
+             poster="assets/hero-poster.jpg" aria-hidden="true">
+        <source src="assets/hero.mp4" type="video/mp4" />
+      </video>
+      <div class="hero__overlay" aria-hidden="true"></div>
+      <div class="hero__content">
+        <p class="hero__eyebrow">PORTFOLIO 2026</p>
+        <h1 class="hero__title">
+          <span class="line"><span>언어와 숫자로</span></span>
+          <span class="line"><span>신뢰를 <em>설계</em>합니다</span></span>
+        </h1>
+        <p class="hero__sub">한국어 · 日本語 · English 그리고 정확한 숫자.<br />사람과 조직 사이를 잇는 일을 합니다.</p>
+      </div>
+      <a href="#about" class="scroll-down" aria-label="아래로 스크롤">
+        <span>SCROLL</span><i></i>
+      </a>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="section about" id="about">
+      <div class="container">
+        <p class="section__label reveal">ABOUT</p>
+        <h2 class="about__statement reveal">
+          일본지역학을 전공하고 연말정산 실무를 경험하며,<br />
+          <strong>말의 뉘앙스</strong>와 <strong>숫자의 정확성</strong>을<br />
+          함께 다루는 법을 배웠습니다.
+        </h2>
+        <div class="stats">
+          <div class="stat reveal">
+            <span class="stat__num" data-count="3">0</span><span class="stat__unit">개 언어</span>
+            <p>한국어 · 일본어 · 영어</p>
+          </div>
+          <div class="stat reveal">
+            <span class="stat__num" data-count="1">0</span><span class="stat__unit">급</span>
+            <p>JLPT N1</p>
+          </div>
+          <div class="stat reveal">
+            <span class="stat__num" data-count="6">0</span><span class="stat__unit">시즌</span>
+            <p>연말정산 실무 경험</p>
+          </div>
+          <div class="stat reveal">
+            <span class="stat__num" data-count="2020">0</span><span class="stat__unit">~</span>
+            <p>정산 실무 시작 연도</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== WORK ===== -->
+    <section class="section work" id="work">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__label reveal">WORK</p>
+          <h2 class="section__title reveal">주요 프로젝트</h2>
+        </div>
+        <div class="cards">
+          <article class="card reveal">
+            <div class="card__thumb thumb--a"><span>01</span></div>
+            <div class="card__body">
+              <p class="card__tag">Accounting · Tax</p>
+              <h3>연말정산 실무 인턴</h3>
+              <p>공제 서류 검토, 데이터 입력·검증, 문의 응대까지 시즌별 정산 업무 전 과정을 수행했습니다.</p>
+            </div>
+          </article>
+          <article class="card reveal">
+            <div class="card__thumb thumb--b"><span>02</span></div>
+            <div class="card__body">
+              <p class="card__tag">Research</p>
+              <h3>일본 지역 연구 프로젝트</h3>
+              <p>프로젝트 설명을 여기에 적어 주세요. 문제, 나의 역할, 결과를 한두 문장으로.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CAREER ===== -->
+    <section class="section career" id="career">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__label reveal">CAREER</p>
+          <h2 class="section__title reveal">걸어온 길</h2>
+        </div>
+        <ol class="timeline">
+          <li class="reveal">
+            <span class="timeline__date">2020 —</span>
+            <div>
+              <h3>연말정산 인턴</h3>
+              <p>회사명 · 근로소득 연말정산 지원 업무</p>
+            </div>
+          </li>
+          <li class="reveal">
+            <span class="timeline__date">20XX — 20XX</span>
+            <div>
+              <h3>한국외국어대학교</h3>
+              <p>융합일본지역학부 융합일본지역전공 졸업</p>
+            </div>
+          </li>
+          <li class="reveal">
+            <span class="timeline__date">20XX — 20XX</span>
+            <div>
+              <h3>안양외국어고등학교</h3>
+              <p>졸업</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== SKILLS (marquee) ===== -->
+    <section class="section skills" id="skills">
+      <div class="container">
+        <p class="section__label reveal">SKILLS</p>
+        <h2 class="section__title reveal">할 수 있는 것들</h2>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>JLPT N1</span><span>TOEIC</span><span>Excel</span><span>연말정산</span><span>비즈니스 일본어</span><span>문서 작성</span><span>일정 관리</span>
+          <span>JLPT N1</span><span>TOEIC</span><span>Excel</span><span>연말정산</span><span>비즈니스 일본어</span><span>문서 작성</span><span>일정 관리</span>
+        </div>
+      </div>
+      <div class="container">
+        <ul class="skill-list">
+          <li class="reveal"><h3>Language</h3><p>일본어(JLPT N1) 비즈니스 커뮤니케이션, 번역·통역, 영어(TOEIC)</p></li>
+          <li class="reveal"><h3>Finance</h3><p>연말정산, 증빙 검토, 데이터 검증</p></li>
+          <li class="reveal"><h3>Tools</h3><p>Excel, PowerPoint, Word, Google Workspace</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section class="contact" id="contact">
+      <div class="container">
+        <p class="section__label reveal">CONTACT</p>
+        <h2 class="contact__title reveal">함께 일할 준비가<br />되어 있습니다.</h2>
+        <a class="contact__mail reveal" href="mailto:hello@example.com">hello@example.com <span>→</span></a>
+        <div class="contact__links reveal">
+          <a href="https://github.com/your-id" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/your-id" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="assets/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© 2026 홍길동. All rights reserved.</span>
+      <a href="#top">TOP ↑</a>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
