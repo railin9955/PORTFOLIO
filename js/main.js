@@ -26,6 +26,13 @@ if (heroVideo) {
   }
 }
 
+// ===== Skills 흘러가는 글자: 하나씩 차례로 흰색 페이드 =====
+// 목록이 두 번 반복되므로, 같은 단어는 같은 순번(--i)을 받아 함께 빛남 → 이음새 없이 반복
+const skillSpans = document.querySelectorAll('.marquee__track span');
+const skillCount = skillSpans.length / 2;
+skillSpans.forEach((s, i) => s.style.setProperty('--i', i % skillCount));
+document.querySelector('.marquee')?.style.setProperty('--glow-dur', `${skillCount}s`);
+
 // ===== 모바일 메뉴 =====
 const menuBtn = document.getElementById('menuBtn');
 menuBtn.addEventListener('click', () => document.body.classList.toggle('menu-open'));
