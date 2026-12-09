@@ -195,7 +195,7 @@ ul, ol { list-style: none; }
   animation: skillGlow var(--glow-dur) ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * var(--glow-step) - var(--glow-dur));
 }
-.marquee { --glow-dur: 7s; --glow-step: 1s; } /* 한 바퀴 시간 / 다음 글자까지 간격 */
+.marquee { --glow-dur: 7s; --glow-step: 2s; } /* 한 바퀴 시간 / 다음 글자까지 간격 */
 @keyframes skillGlow {
   0%, 40%, 100% { color: var(--bg-dark); -webkit-text-stroke-color: rgba(255,255,255,.55); }
   14%, 24%      { color: #fff;           -webkit-text-stroke-color: #fff; }
