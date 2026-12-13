@@ -1,11 +1,7 @@
-// ===== 헤더: 스크롤하면 배경이 생기고, 내려갈 땐 숨고 올라올 땐 나타남 =====
+// ===== 헤더: 항상 상단 고정, 첫 화면을 지나면 흰 배경이 생김 =====
 const header = document.getElementById('header');
-let lastY = 0;
 window.addEventListener('scroll', () => {
-  const y = window.scrollY;
-  header.classList.toggle('is-scrolled', y > window.innerHeight * 0.85);
-  header.classList.toggle('is-hidden', y > lastY && y > 300 && !document.body.classList.contains('menu-open'));
-  lastY = y;
+  header.classList.toggle('is-scrolled', window.scrollY > window.innerHeight * 0.85);
 }, { passive: true });
 
 // ===== 히어로 영상: 스크롤에 따라 흐려짐 + 화면 밖이면 재생 멈춤(배터리 절약) =====
