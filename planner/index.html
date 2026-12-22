@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오프라인 스터디 플래너 · 데모</title>
+<meta name="description" content="인터넷 없이 내 휴대폰 안에서만 동작하는 안드로이드 스터디 플래너 앱을 웹에서 그대로 체험해 보는 데모">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  /* theme roles (하늘). In the app these come from the chosen theme. */
+  .phone{
+    --accent:#8EC5EC; --tint:#D6EAF8; --deepTheme:#1F5F8B; --pair:#DCD6F4;
+    --page:color-mix(in srgb,var(--tint) 45%,#fff);
+    --g1:color-mix(in srgb,var(--accent) 50%,#fff); --g2:var(--pair);
+    --glass:rgba(255,255,255,.46); --glass2:rgba(255,255,255,.66); --rim:rgba(255,255,255,.85); --rim2:rgba(255,255,255,.35);
+    --ink:#1E1F22; --sub:#5F6368; --hi:var(--deepTheme); --btn:var(--deepTheme); --btnInk:#fff;
+    --line:color-mix(in srgb,var(--deepTheme) 17%,transparent); --soft:color-mix(in srgb,var(--deepTheme) 9%,transparent); --shadow:color-mix(in srgb,var(--deepTheme) 14%,transparent); --scrim:rgba(20,40,60,.22);
+    --sun:#c2410c; --sat:#1d4ed8;
+  }
+  .phone.dark{
+    --page:#0e141c; --g1:color-mix(in srgb,var(--accent) 30%,#0e141c); --g2:color-mix(in srgb,var(--pair) 22%,#0e141c);
+    --glass:rgba(255,255,255,.07); --glass2:rgba(28,40,54,.72); --rim:rgba(255,255,255,.22); --rim2:rgba(255,255,255,.06);
+    --ink:#EAF1F7; --sub:#98A3AE; --hi:color-mix(in srgb,var(--accent) 72%,#fff); --btn:color-mix(in srgb,var(--deepTheme) 65%,var(--accent)); --btnInk:#fff;
+    --line:color-mix(in srgb,var(--accent) 22%,transparent); --soft:color-mix(in srgb,var(--accent) 11%,transparent); --shadow:rgba(0,0,0,.4); --scrim:rgba(0,0,0,.45);
+    --sun:#ff9a76; --sat:#8fb4ff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:linear-gradient(160deg,#E3F2FD,#f4f8fc 45%,#ede7f6);color:#0b1b33;min-height:100vh}
+  .wrap{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;padding:24px 12px 48px}
+  .notes{max-width:350px;font-size:14px;line-height:1.6}
+  .notes h1{font-size:20px;margin:0 0 8px}
+  .notes li{margin-bottom:6px}
+  .notes .tip{background:#fff;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:13px;color:#5F6368}
+  .iconrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;color:#1F5F8B}
+  .iconrow svg{width:22px;height:22px}
+
+  svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+  svg.i.s{width:16px;height:16px}
+
+  .phone{width:380px;height:780px;border-radius:38px;position:relative;overflow:hidden;color:var(--ink);background:var(--page);
+    box-shadow:0 0 0 10px #1e1f22,0 18px 40px rgba(0,0,0,.25);transition:background .3s,color .3s}
+  /* background: theme colour + one matching colour, melted together like a misty mesh gradient, with faint grain */
+  .blobs{position:absolute;inset:0;pointer-events:none;transition:.4s;
+    background:
+      radial-gradient(85% 55% at 8% 4%,var(--g1),transparent 72%),
+      radial-gradient(95% 65% at 100% 100%,var(--g2),transparent 70%),
+      radial-gradient(70% 50% at 85% 25%,color-mix(in srgb,var(--g2) 55%,transparent),transparent 70%),
+      linear-gradient(165deg,color-mix(in srgb,var(--g1) 40%,var(--page)),var(--page) 50%,color-mix(in srgb,var(--g2) 45%,var(--page)))}
+  .blobs::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .themes button{border:0;border-radius:999px;padding:6px 10px 6px 6px;display:flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;background:#f4f3ef;color:#3c4043;cursor:pointer}
+  .themes button.on{background:#1e1f22;color:#fff}
+  .themes i{width:30px;height:18px;border-radius:999px;display:block}
+  .screen{position:absolute;inset:0;overflow:auto;padding:16px 16px 96px}
+  .glassy{background:var(--glass);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+    border:1px solid var(--rim2);box-shadow:inset 1px 1px 0 var(--rim),0 8px 24px var(--shadow)}
+  .top{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+  .iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--hi);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .iconbtn.g{background:var(--glass);border:1px solid var(--rim2);box-shadow:inset 1px 1px 0 var(--rim)}
+  .top .d{font-size:13px;font-weight:700;color:var(--sun)}
+  .top h2{margin:0;font-size:21px}
+  .card{border-radius:20px;padding:12px 14px;margin-bottom:10px}
+  .row{display:flex;align-items:center;justify-content:space-between}
+  .sec{font-size:16px;font-weight:700;color:var(--ink)}
+  .card .row .iconbtn{margin-right:-9px}
+  .card{padding:14px 16px}
+  .item{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:12px;cursor:pointer}
+  .item:hover{background:var(--soft)}
+  .pill{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .rep{font-size:11px;color:var(--sub);margin-top:2px;display:flex;align-items:center;gap:4px}
+  .chk{width:20px;height:20px;border:1.6px solid var(--hi);border-radius:6px;flex:none}
+  .hint{font-size:12px;color:var(--sub)}
+  .nav{position:absolute;left:12px;right:12px;bottom:12px;height:56px;border-radius:22px;display:flex;justify-content:space-around;align-items:center;z-index:3}
+  .nav button{border:0;background:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:10.5px;cursor:pointer;padding:4px 16px;border-radius:14px}
+  .nav button svg.i{width:21px;height:21px}
+  .nav button.on{color:var(--hi);background:var(--soft)}
+
+  /* month */
+  .mhead{display:flex;align-items:center;gap:2px;margin-bottom:10px}
+  .mhead h2{margin:0;font-size:22px}
+  .dchip{margin-left:auto;font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;color:var(--btnInk);
+    background:radial-gradient(120% 140% at 30% 20%,color-mix(in srgb,var(--btn) 70%,#fff),var(--btn));box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),0 4px 12px var(--shadow)}
+  .wdrow{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;font-weight:700;color:var(--sub);text-align:center;margin-bottom:6px}
+  .wdrow .sun{color:var(--sun)}.wdrow .sat{color:var(--sat)}
+  .mgrid{display:grid;grid-template-columns:repeat(7,1fr);border-radius:20px;overflow:hidden}
+  .mgrid{border:1px solid var(--line)}
+  .mc{height:82px;padding:4px 0 3px;border-bottom:2px solid var(--line);display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}
+  .mc:nth-last-child(-n+7){border-bottom:0}
+  .mc:hover{background:var(--soft)}
+  .mc .n{font-size:12px;font-weight:600;padding-left:5px;height:20px;display:flex;align-items:center}
+  .mc.out .n{opacity:.35}
+  .mc .n.sun{color:var(--sun)}.mc .n.sat{color:var(--sat)}
+  .mc.today{box-shadow:inset 0 0 0 2px transparent;position:relative}
+  /* A: outline, drawn at the very edge so labels inside stay clear */
+  .mc.today::after{content:"";position:absolute;inset:0;border:1.5px solid var(--hi);border-radius:10px;pointer-events:none}
+  .mc .n.today{color:var(--hi);font-weight:800}
+  /* B: only a top line, theme colour fading to clear about halfway down; the number keeps its normal colour */
+  .todayB .mc.today::after{inset:0;border:0;border-top:2.5px solid var(--hi);border-radius:0;
+    background:linear-gradient(to bottom,color-mix(in srgb,var(--accent) 45%,transparent),transparent 66.7%)}
+  .todayB .mc .n.today{color:var(--ink);font-weight:800}
+  .todayB .mc .n.today.sun{color:var(--sun)}.todayB .mc .n.today.sat{color:var(--sat)}
+  .tmode{display:flex;gap:8px;margin-top:10px}
+  .tmode button{border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;background:#f4f3ef;color:#3c4043;cursor:pointer}
+  .tmode button.on{background:#1e1f22;color:#fff}
+  .ml{font-size:9px;font-weight:700;line-height:14px;height:14px;padding:0 3px;margin:0 2px;border-radius:4px;white-space:nowrap;overflow:hidden}
+  .ml.mid{margin:0;border-radius:0}.ml.s{margin-right:0;border-radius:4px 0 0 4px}.ml.e{margin-left:0;border-radius:0 4px 4px 0}
+  .ml.blank{color:transparent!important}
+  .sbar{margin:auto 4px 0;font-size:9px;color:var(--sub)}
+  .sbar i{display:block;height:4px;border-radius:4px;background:var(--soft);margin-top:1px;overflow:hidden}
+  .sbar i b{display:block;height:100%;background:color-mix(in srgb,var(--accent) 80%,transparent);border-radius:4px}
+  .legend{display:flex;gap:12px;font-size:11px;color:var(--sub);margin:10px 4px}
+  .legend span{display:flex;align-items:center;gap:4px}.legend em{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;border:1px solid var(--rim2)}
+  .bar b{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 70%,transparent),var(--accent))}
+  /* week */
+  .wrow{display:flex;gap:10px;padding:11px 12px;border-radius:18px;margin-bottom:8px;cursor:pointer}
+  .wrow.today{box-shadow:inset 0 0 0 1.5px var(--hi),inset 1px 1px 0 var(--rim),0 8px 24px var(--shadow)}
+  .wd2{width:34px;text-align:center;flex:none}
+  .wd2 small{display:block;font-size:12px;font-weight:700}.wd2 b{font-size:17px}
+  .wl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px}
+  .wl .ln{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cdot{width:8px;height:8px;border-radius:50%;flex:none}
+  .wr{text-align:right;flex:none;font-size:13px;font-weight:700}.wr small{display:block;font-size:10px;font-weight:400;color:var(--sub)}
+
+  /* side menu */
+  .drawerScrim{position:absolute;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:.25s;z-index:6}
+  .drawerScrim.show{opacity:1;pointer-events:auto}
+  .drawer{position:absolute;top:0;bottom:0;right:0;width:290px;transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:7;
+    border-radius:30px 0 0 30px;padding:22px 14px;overflow:auto;background:var(--glass2);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
+    border-left:1px solid var(--rim2);box-shadow:inset 1px 0 0 var(--rim),-12px 0 30px var(--shadow)}
+  .drawer.show{transform:none}
+  .drawer h3{margin:4px 10px 12px;font-size:22px}
+  .grp{font-size:12px;font-weight:700;color:var(--sub);margin:16px 10px 6px}
+  .mi{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:14px;cursor:pointer}
+  .mi:hover{background:var(--soft)}
+  .mi .ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--hi);
+    background:var(--glass);border:1px solid var(--rim2);box-shadow:inset 1px 1px 0 var(--rim)}
+  .mi b{display:block;font-size:15px}.mi small{font-size:11px;color:var(--sub)}
+  .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);margin:0 6px}
+  .seg button{flex:1;border:0;background:none;border-radius:999px;padding:8px 0;font:inherit;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+  .seg button.on{background:var(--btn);color:var(--btnInk)}
+
+  /* sheet */
+  .scrim{position:absolute;inset:0;background:var(--scrim);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+  .scrim.show{display:flex}
+  .sheetwrap{width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  .toggle{display:flex;border-radius:999px;padding:4px;background:var(--glass2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--rim2);box-shadow:inset 1px 1px 0 var(--rim)}
+  .toggle button{flex:1;border:0;background:none;border-radius:999px;padding:11px 0;font:inherit;font-weight:700;font-size:15px;color:var(--sub);cursor:pointer}
+  .toggle button.on{background:var(--btn);color:var(--btnInk)}
+  .sheet{border-radius:28px;padding:16px 20px;display:flex;flex-direction:column;gap:15px;background:var(--glass2);
+    backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--rim2);box-shadow:inset 1.5px 1.5px 0 var(--rim),0 14px 34px var(--shadow)}
+  .title{display:flex;align-items:center;gap:10px}
+  .title input{flex:1;border:0;background:transparent;color:var(--ink);border-bottom:1.5px solid var(--line);font:inherit;font-size:18px;padding:8px 2px;outline:none}
+  .title input::placeholder{color:var(--sub)}
+  .title input:focus{border-color:var(--hi)}
+  .dot{width:24px;height:24px;border-radius:50%;border:0;cursor:pointer;flex:none;box-shadow:0 0 0 2px var(--rim),0 2px 6px var(--shadow)}
+  .detect{font-size:12px;color:var(--hi);background:var(--soft);border-radius:10px;padding:6px 10px;display:none;align-items:center;gap:6px}
+  .detect.show{display:flex}
+  .swatches{display:none;flex-wrap:wrap;gap:8px}
+  .swatches.show{display:flex}
+  .sw{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer}
+  .sw.on{box-shadow:0 0 0 3px var(--page),0 0 0 5px var(--ink)}
+  .sw.def{background:transparent;border:1.5px dashed var(--sub);font-size:10px;color:var(--sub)}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+  .lbl{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+  .lbl svg{color:var(--hi)}
+  .chip{border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:15px;background:var(--glass);cursor:pointer;color:var(--ink);text-align:center}
+  .chip.sm{font-size:13px;padding:6px 11px;border-radius:999px;border-color:var(--soft);color:var(--sub);font-weight:700}
+  .chip.sm.on{background:var(--soft);border-color:var(--line);color:var(--hi)}
+  .range{display:flex;align-items:center;gap:8px}
+  .range .chip{flex:1}
+  .arrow{color:var(--sub);display:flex}
+  .switch{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:.2s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch.on{background:var(--btn)}
+  .switch.on::after{left:21px}
+  .wrapchips{display:flex;flex-wrap:wrap;gap:6px}
+  .days{display:flex;gap:5px}
+  .days button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--glass);font:inherit;font-weight:700;font-size:13px;color:var(--sub);cursor:pointer}
+  .days button.on{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
+  .btns{display:flex;justify-content:space-between;align-items:center}
+  .btns button{border:0;background:none;font:inherit;font-size:15px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .del{color:var(--sun);font-weight:700}
+  .ok{color:var(--hi);font-weight:800}
+  .cancel{color:var(--sub)}
+  .stepper{display:flex;align-items:center;gap:8px}
+  .stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--rim2);background:var(--soft);color:var(--hi);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .hidden{display:none!important}
+
+  /* delete choice */
+  .ask{position:absolute;inset:0;background:var(--scrim);display:none;align-items:flex-end;padding:14px;z-index:8}
+  .ask.show{display:flex}
+  .askbox{width:100%;background:var(--glass2);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
+    border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--rim2);box-shadow:inset 1px 1px 0 var(--rim)}
+  .asktitle{font-weight:800;font-size:16px;text-align:center}
+  .asksub{font-size:12px;color:var(--sub);text-align:center;margin-bottom:4px}
+  .askbox button{border:1px solid var(--rim2);border-radius:16px;padding:14px;font:inherit;font-size:15px;font-weight:700;background:var(--glass);color:var(--hi);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+  .askbox .danger{color:var(--sun)}
+  .askbox .muted{background:transparent;border-color:transparent;color:var(--sub)}
+  .toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%) translateY(10px);background:rgba(30,31,34,.85);color:#fff;font-size:12px;
+    padding:9px 14px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:12;backdrop-filter:blur(10px)}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+
+  /* liquid glass calendar */
+  /* calendar backdrop: tint (multiply) and blur spread out from the centre like ink in water */
+  @property --r{syntax:"<percentage>";inherits:false;initial-value:0%}
+  .caltint,.calblur{position:absolute;inset:0;z-index:10;display:none;pointer-events:none;
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 calc(var(--r) - 30%),transparent var(--r));
+    mask-image:radial-gradient(circle at 50% 50%,#000 calc(var(--r) - 30%),transparent var(--r))}
+  /* theme hue with saturation and lightness pulled way down */
+  .caltint{background:linear-gradient(160deg,hsl(var(--h) 22% 24% / .84),hsl(var(--h) 20% 20% / .84) 55%,hsl(var(--ph) 18% 22% / .84))}
+  .phone.dark .caltint{background:linear-gradient(160deg,hsl(var(--h) 18% 13% / .84),hsl(var(--h) 16% 11% / .84) 55%,hsl(var(--ph) 16% 12% / .84))}
+  .calblur{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .caltint.show,.calblur.show{display:block;animation:ink .7s cubic-bezier(.45,.15,.35,1) forwards}
+  @keyframes ink{from{--r:0%}to{--r:190%}}
+  .cal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+  .cal .glass{backdrop-filter:blur(4px) saturate(120%);-webkit-backdrop-filter:blur(4px) saturate(120%);animation:pop .45s .12s cubic-bezier(.2,.9,.3,1.2) both}
+  .cal.show{display:flex}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .glass{width:100%;border-radius:32px;padding:18px 16px 12px;position:relative;color:#fff;
+    background:rgba(255,255,255,.10);backdrop-filter:blur(4px) saturate(190%);-webkit-backdrop-filter:blur(4px) saturate(190%);
+    border:1px solid rgba(255,255,255,.45);
+    box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.75),inset -1px -1px 0 rgba(255,255,255,.25),inset 0 0 24px rgba(255,255,255,.14),0 14px 34px rgba(0,0,0,.14);
+    animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+  .glass .calmonth,.glass .caltitle,.glass .wd,.glass .day,.glass .calfoot button{text-shadow:0 1px 3px rgba(0,0,0,.22)}
+  .calhead{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px 12px}
+  .caltitle{font-size:12px;font-weight:700;color:rgba(255,255,255,.85)}
+  .calmonth{font-size:22px;font-weight:800;letter-spacing:-.3px}
+  .calnav{display:flex;gap:6px}
+  .calnav button{width:38px;height:38px;border-radius:50%;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.45);box-shadow:inset 1px 1px 0 rgba(255,255,255,.7)}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
+  .wd{font-size:11px;font-weight:700;color:rgba(255,255,255,.8);text-align:center;padding-bottom:6px}
+  .glass .sun{color:#ffd3c4}.glass .sat{color:#d4e3ff}
+  .day{border:0;background:none;height:40px;padding:0;cursor:pointer;font:inherit;font-size:15px;font-weight:600;color:#fff;position:relative}
+  .day span{display:inline-flex;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;position:relative;z-index:1;transition:.15s;overflow:hidden}
+  .day:hover span{background:rgba(255,255,255,.16)}
+  .day.today span{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
+  .day.range::before{content:"";position:absolute;top:2px;bottom:2px;left:0;right:0;background:rgba(255,255,255,.30);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.25)}
+  .day.rs::before,.day.wkS::before{left:calc(50% - 18px);border-top-left-radius:18px;border-bottom-left-radius:18px}
+  .day.re::before,.day.wkE::before{right:calc(50% - 18px);border-top-right-radius:18px;border-bottom-right-radius:18px}
+  .day.range span{font-weight:800}
+  .day.sel span,.day.rs span,.day.re span{color:#fff;font-weight:800;
+    background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--btn) 65%,#fff) 0%,color-mix(in srgb,var(--btn) 88%,transparent) 55%,var(--btn) 100%);
+    box-shadow:0 4px 12px color-mix(in srgb,var(--btn) 40%,transparent),inset 1px 1px 0 rgba(255,255,255,.75),inset 0 -2px 5px rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.6)}
+  .day.sel span::after,.day.rs span::after,.day.re span::after{content:"";position:absolute;left:7px;right:7px;top:2px;height:42%;
+    border-radius:50% 50% 45% 45%;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+  .calfoot{display:flex;justify-content:space-between;padding:10px 6px 0}
+  .calfoot button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:#fff;cursor:pointer;padding:6px}
+
+  /* wheel time picker (glass) */
+  .tp{position:absolute;inset:0;background:var(--scrim);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:9}
+  .tp.show{display:flex}
+  .tpbox{border-radius:30px;width:310px;padding:18px 18px 10px;background:var(--glass2);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
+    border:1px solid var(--rim2);box-shadow:inset 1.5px 1.5px 0 var(--rim),0 14px 34px var(--shadow)}
+  .tpbox h3{margin:0 0 12px;font-size:15px;color:var(--sub);font-weight:700;display:flex;align-items:center;gap:6px}
+  .ampm{display:flex;background:var(--soft);border-radius:999px;padding:4px;margin-bottom:14px}
+  .ampm button{flex:1;border:0;background:none;border-radius:999px;padding:10px 0;font:inherit;font-weight:800;font-size:15px;color:var(--sub);cursor:pointer}
+  .ampm button.on{background:var(--btn);color:var(--btnInk)}
+  .wheels{display:flex;align-items:center;justify-content:center;gap:6px;position:relative}
+  .band{position:absolute;left:10px;right:10px;top:56px;height:56px;border-radius:16px;background:var(--soft);border:1px solid var(--rim2);box-shadow:inset 1px 1px 0 var(--rim);pointer-events:none}
+  .wheel{height:168px;width:96px;overflow-y:scroll;scroll-snap-type:y mandatory;position:relative;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+  .wheel::-webkit-scrollbar{display:none}
+  .wheel div{height:56px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;
+    font-family:"Roboto Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:38px;font-weight:700;color:var(--sub);opacity:.55}
+  .wheel div.sel{color:var(--hi);opacity:1}
+  .colon{font-family:ui-monospace,Menlo,monospace;font-size:38px;font-weight:700;color:var(--hi);position:relative;z-index:1}
+  .tpnote{font-size:11px;color:var(--sub);text-align:center;margin:10px 0 2px}
+
+  /* study mode entry: frosted card, round glass icon, embossed glass pill */
+  .studyCard{display:flex;align-items:center;gap:12px;border-radius:22px;padding:12px 12px 12px 12px;margin-bottom:10px;cursor:pointer}
+  .sIcon{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:var(--hi);
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),color-mix(in srgb,var(--accent) 45%,transparent) 70%);
+    border:1px solid var(--rim);box-shadow:inset 0 -3px 8px color-mix(in srgb,var(--accent) 35%,transparent),0 4px 12px var(--shadow)}
+  .phone.dark .sIcon{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),color-mix(in srgb,var(--accent) 30%,transparent) 70%)}
+  .sText{flex:1;min-width:0}.sText b{display:block;font-size:16px}.sText small{font-size:12px;color:var(--sub)}
+  .sGo{display:flex;align-items:center;gap:4px;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:800;color:var(--hi);
+    background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));border:1px solid var(--rim);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 6px color-mix(in srgb,var(--deepTheme) 10%,transparent),0 3px 10px var(--shadow)}
+  .phone.dark .sGo{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06))}
+  .studyCard:active .sGo{transform:scale(.96)}
+  /* icon-only tab bar variant */
+  .navIcons .nav{height:60px}
+  .navIcons .nav button{font-size:0;gap:0;padding:0;width:52px;height:44px;border-radius:16px;justify-content:center}
+  .navIcons .nav button svg.i{width:24px;height:24px}
+  .navIcons .nav button.on{background:none;color:var(--ink)}
+  .navIcons .nav button.on::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--hi);margin-top:4px}
+  .navIcons .nav button{opacity:.55}.navIcons .nav button.on{opacity:1}
+  .navIcons .nav button.on svg.i{stroke-width:2.1}
+  /* study mode */
+  .studyBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--rim2);border-radius:18px;padding:13px;margin-bottom:10px;
+    font:inherit;font-size:15px;font-weight:800;color:var(--btnInk);cursor:pointer;
+    background:radial-gradient(140% 160% at 20% 0%,color-mix(in srgb,var(--btn) 70%,#fff),var(--btn));box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),0 8px 20px var(--shadow)}
+  .study{position:absolute;inset:0;z-index:11;display:none;flex-direction:column;color:#fff;overflow:hidden;background:#06080c}
+  .study.show{display:flex;animation:fade .35s ease}
+  .study .glow{position:absolute;inset:-20%;filter:blur(60px);opacity:.28;pointer-events:none;transition:background .8s}
+  .study .glow2{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(80% 50% at 0% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),radial-gradient(80% 50% at 100% 100%,color-mix(in srgb,var(--pair) 18%,transparent),transparent 70%)}
+  .study>*{position:relative}
+  .shead{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0}
+  .shead span{font-size:13px;font-weight:700;color:rgba(255,255,255,.7);display:flex;align-items:center;gap:6px}
+  .gbtn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 1px 1px 0 rgba(255,255,255,.35)}
+  .stimer{text-align:center;margin-top:26px}
+  .stimer .sub{font-size:13px;color:rgba(255,255,255,.6)}
+  .stimer .big{font-family:"Roboto Mono",ui-monospace,Menlo,monospace;font-size:58px;font-weight:300;letter-spacing:1px;margin:2px 0;font-variant-numeric:tabular-nums}
+  .spause{display:flex;align-items:center;gap:6px;margin:6px auto 10px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+  .spause.on{background:rgba(255,255,255,.16)}
+  .stimer .big.paused{animation:sBlink 2.2s ease-in-out infinite}
+  @keyframes sBlink{0%,100%{opacity:.35}50%{opacity:.7}}
+  .stimer .task{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+  #waves{width:100%;height:150px;margin:14px 0 8px;display:block}
+  .player{margin:auto 14px 16px;border-radius:30px;padding:16px;background:rgba(255,255,255,.08);
+    backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.2);
+    box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),0 20px 40px rgba(0,0,0,.35)}
+  .ptop{display:flex;align-items:center;gap:12px}
+  .mico{display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.3)}
+  .mico svg.i{width:26px;height:26px}
+  .pmeta b{display:flex!important;align-items:center}
+  .eq{display:inline-flex;gap:3px;align-items:flex-end;height:14px;margin-right:8px}
+  .eq i{width:3px;background:var(--accent);border-radius:2px;animation:eq 1.4s ease-in-out infinite}
+  .eq i:nth-child(2){animation-delay:.3s}.eq i:nth-child(3){animation-delay:.6s}
+  @keyframes eq{0%,100%{height:4px}50%{height:14px}}
+  .art{width:58px;height:58px;border-radius:14px;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.25)}
+  .pmeta{flex:1;min-width:0}
+  .pmeta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pmeta small{font-size:12px;color:rgba(255,255,255,.6);display:flex;align-items:center;gap:5px}
+  .yt{font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.14)}
+  .prog{margin:14px 2px 2px;height:4px;border-radius:4px;background:rgba(255,255,255,.18);position:relative;cursor:pointer}
+  .prog b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--pair))}
+  .prog i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.6)}
+  .ptime{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.55);margin-top:6px}
+  .ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:0 4px}
+  .ctrl button{border:0;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;position:relative}
+  .ctrl button:active{transform:scale(.92)}
+  .ctrl .seek small{position:absolute;font-size:7px;line-height:1;font-weight:800;top:50%;left:50%;transform:translate(-50%,-50%)}
+  .ctrl .main{width:66px;height:66px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.5),0 8px 20px rgba(0,0,0,.3)}
+  .ctrl .main svg.i{width:28px;height:28px}
+
+  /* other-app screen: pinned notification + floating bubble */
+  .phone2{width:380px;height:780px;border-radius:38px;position:relative;overflow:hidden;box-shadow:0 0 0 10px #1e1f22,0 18px 40px rgba(0,0,0,.25);
+    background:linear-gradient(160deg,#f3efe8,#e8eef3)}
+  .fakeapp{position:absolute;inset:0;padding:250px 18px 0}
+  .fakeapp .ph{height:200px;border-radius:18px;background:linear-gradient(135deg,#7fb3d5,#c39bd3 60%,#f5b7b1)}
+  .fakeapp .ln{height:12px;border-radius:6px;background:#d5d2cc;margin-top:12px}
+  .shade{position:absolute;left:0;right:0;top:0;padding:14px 10px 12px;background:rgba(32,36,42,.55);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-radius:0 0 26px 26px}
+  .shade .clock{color:#fff;font-size:30px;font-weight:300;margin:6px 8px 10px}
+  .ncard{border-radius:20px;overflow:hidden;position:relative;background:#f1f3f4}
+  .ncard .head{display:flex;align-items:center;gap:6px;font-size:11px;color:#5f6368;padding:8px 12px 4px}
+  .ncard .head svg{width:14px;height:14px}
+  /* plain system look: no custom card, the phone's own notification styling */
+  .ncard .wrapg{margin:0 8px 8px;padding:2px 6px 8px;position:relative}
+  .ncard .wrapg>*{position:relative}
+  .nt{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#1f1f1f}
+  .nt span{font-weight:400;font-size:12px;color:#3c4043}
+  .nbar{height:4px;border-radius:4px;background:#dfe3e7;margin:8px 0 6px;overflow:hidden}.nbar b{display:block;height:100%;width:40%;background:var(--deepTheme)}
+  .nl{font-size:14px;color:#3c4043;padding:7px 0;cursor:pointer;border-radius:8px}.nl.d{opacity:.55}
+  .npill{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;color:var(--deepTheme);
+    background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.4));border:1px solid rgba(255,255,255,.9)}
+  .fpill{position:absolute;left:14px;top:520px;height:44px;min-width:150px;border-radius:22px;display:flex;align-items:center;gap:8px;padding:0 16px 0 14px;
+    font-size:14px;font-weight:800;color:var(--deepTheme);overflow:hidden;cursor:pointer;
+    background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.5));box-shadow:0 6px 18px rgba(0,0,0,.15);border:1px solid rgba(255,255,255,.88)}
+  .fpill .fill{position:absolute;left:0;top:0;bottom:0;width:40%;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 44%,transparent),color-mix(in srgb,var(--accent) 70%,transparent))}
+  .fpill>span{position:relative}
+  .fbox{width:20px;height:20px;border-radius:6px;border:2px solid var(--deepTheme);background:rgba(255,255,255,.4)}
+  .fpanel{position:absolute;left:14px;top:572px;width:260px;border-radius:22px;padding:12px 14px;
+    background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.7));border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(0,0,0,.18);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .fpanel b{font-size:14px;display:block;margin-bottom:6px;color:#1e1f22}
+  .fpanel label{display:flex;gap:8px;align-items:center;font-size:13px;padding:6px 0;color:#1e1f22}
+  .fpanel label i{width:16px;height:16px;border-radius:4px;border:2px solid var(--deepTheme);flex:none}
+  .fpanel label i.on{background:var(--deepTheme)}
+  .fpanel small{color:#5f6368;font-size:12px}
+  .cap{text-align:center;font-size:13px;color:#5f6368;margin-top:14px}
+
+  /* liquid tab bar: the glass bar bulges up under the chosen tab like a drop, and the bump shows what that tab is */
+  .lnav{position:absolute;left:12px;right:12px;bottom:12px;height:78px;z-index:3;display:none;pointer-events:none}
+  .navLiquid .lnav{display:block}.navLiquid .nav{display:none}
+  .lnav .body{position:absolute;left:0;right:0;bottom:0;height:52px;border-radius:22px;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+  .lnav .shape{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.72) 45%,rgba(255,255,255,.62))}
+  .phone.dark .lnav .shape{background:linear-gradient(180deg,rgba(40,54,70,.95),rgba(28,40,54,.86) 45%,rgba(28,40,54,.78))}
+  .lnav svg.rim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .lnav .bump{position:absolute;top:4px;height:20px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+    font-size:12px;font-weight:700;color:var(--hi);transform:translateX(-50%);transition:opacity .25s}
+  .lnav .bump small{font-weight:500;color:var(--sub)}
+  .lnav .icons{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;justify-content:space-around;align-items:center;pointer-events:auto}
+  .lnav .icons button{border:0;background:none;width:56px;height:40px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--sub);cursor:pointer;transition:color .2s,transform .2s}
+  .lnav .icons button svg.i{width:24px;height:24px}
+  .lnav .icons button.on{color:var(--hi);transform:translateY(-3px)}
+  .lnav .icons button.on svg.i{stroke-width:2.1}
+
+  /* thin settings rail fixed on the right; the same liquid bulge pops out to the left with the item's name */
+  .navLiquid .screen{padding-right:58px}
+  .rail{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:126px;height:388px;z-index:4;display:none;pointer-events:none}
+  .navLiquid .rail{display:block}
+  .rail .rbody{position:absolute;right:0;top:0;bottom:0;width:44px;border-radius:22px;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+  .rail .rshape{position:absolute;inset:0;background:linear-gradient(270deg,rgba(255,255,255,.88),rgba(255,255,255,.66))}
+  .phone.dark .rail .rshape{background:linear-gradient(270deg,rgba(40,54,70,.95),rgba(28,40,54,.84))}
+  .rail>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .rail .rlabel{position:absolute;left:8px;width:66px;text-align:center;font-size:11px;font-weight:800;color:var(--hi);transform:translateY(-50%);line-height:1.25;transition:opacity .2s}
+  .rail .ricons{position:absolute;right:0;top:0;bottom:0;width:44px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;pointer-events:auto}
+  .rail .ricons button{border:0;background:none;width:36px;height:36px;border-radius:12px;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .2s,transform .2s}
+  .rail .ricons button svg.i{width:20px;height:20px}
+  .rail .ricons button.on{color:var(--hi);transform:translateX(-3px)}
+  .rail .rsep{width:18px;height:1px;background:var(--line)}
+
+  /* settings bar: a thin strip flush along the top edge (not floating), the drop hangs down under the chosen icon */
+  .topRail .screen{padding-top:58px}
+  .rail{display:none!important}
+  .tbar{position:absolute;left:0;right:0;top:0;height:66px;z-index:4;pointer-events:none;display:none}
+  .topRail .tbar{display:block}
+  .tbar .tbody{position:absolute;left:0;right:0;top:0;height:40px;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+  .tbar .tshape{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.7))}
+  .phone.dark .tbar .tshape{background:linear-gradient(180deg,rgba(40,54,70,.95),rgba(28,40,54,.86))}
+  .tbar>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .tbar .tlabel{position:absolute;top:44px;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--hi);white-space:nowrap;transition:opacity .2s}
+  .tbar .ticons{position:absolute;left:0;right:0;top:0;height:40px;display:flex;justify-content:space-evenly;align-items:center;padding:0 8px;pointer-events:auto}
+  .tbar .ticons button{border:0;background:none;width:34px;height:32px;border-radius:10px;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .2s,transform .2s}
+  .tbar .ticons button svg.i{width:19px;height:19px}
+  .tbar .ticons button.on{color:var(--hi);transform:translateY(2px)}
+  .tbar .tsep{width:1px;height:16px;background:var(--line)}
+
+  /* light/dark: the new look spreads from the tapped button with a soft edge */
+  @property --rr{syntax:"<length>";inherits:false;initial-value:0px}
+  ::view-transition-old(root){animation:none}
+  ::view-transition-new(root){animation:spread .75s cubic-bezier(.4,0,.2,1) both;
+    -webkit-mask-image:radial-gradient(circle at var(--ox) var(--oy),#000 calc(var(--rr) - 90px),transparent var(--rr));
+    mask-image:radial-gradient(circle at var(--ox) var(--oy),#000 calc(var(--rr) - 90px),transparent var(--rr))}
+  @keyframes spread{from{--rr:0px}to{--rr:1500px}}
+
+  .wrap{min-height:100vh;align-items:center;gap:56px;padding:40px 20px;box-sizing:border-box}
+  .intro{max-width:420px;color:#0b1b33}
+  .intro .back{display:inline-block;font-size:14px;font-weight:700;color:#1976D2;text-decoration:none;margin-bottom:28px}
+  .intro .eyebrow{font-size:13px;font-weight:700;letter-spacing:.22em;color:#1E88E5;margin:0 0 12px}
+  .intro h1{font-size:40px;line-height:1.15;letter-spacing:-.03em;margin:0 0 16px}
+  .intro .lead{font-size:17px;line-height:1.65;color:#44546b;margin:0 0 24px}
+  .feat{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px}
+  .feat li{background:rgba(255,255,255,.7);border:1px solid #dbe6f3;border-radius:14px;padding:12px 16px;font-size:14px;color:#44546b;line-height:1.5}
+  .feat b{display:block;color:#0b1b33;font-size:15px;margin-bottom:2px}
+  .try{background:#fff;border-radius:16px;padding:14px 16px;border:1px solid #dbe6f3}
+  .try b{font-size:14px}
+  .stack{font-size:13px;color:#44546b;margin:20px 0 6px}
+  .note{font-size:12px;color:#7b8aa0;margin:0}
+  .themeSheet{position:absolute;left:10px;right:10px;top:70px;z-index:6;border-radius:22px;padding:14px;display:none;
+    background:var(--glass2);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--rim2);box-shadow:inset 1px 1px 0 var(--rim),0 14px 30px var(--shadow)}
+  .themeSheet.show{display:block;animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+  .themeSheet b{font-size:13px;color:var(--sub);display:block;margin-bottom:10px}
+  .themeSheet .themes button{background:var(--soft);color:var(--ink)}
+  @media (max-width:860px){.wrap{flex-direction:column;align-items:center}.intro{max-width:380px}.intro h1{font-size:32px}}
+  .chk{cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .chk.on{background:var(--btn);border-color:var(--btn)}
+  .chk.on::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <a class="back" href="../#work">← 포트폴리오로</a>
+    <p class="eyebrow">ANDROID APP · OFFLINE</p>
+    <h1>오프라인 스터디 플래너</h1>
+    <p class="lead">인터넷 없이 내 휴대폰 안에서만 동작하는 공부 플래너예요. 오른쪽 화면은 앱과 똑같이 움직이는 웹 데모예요. 직접 눌러 보세요.</p>
+    <ul class="feat">
+      <li><b>할 일 · 일정</b>눌러서 수정, 기간·반복, 제목에 쓴 시간 자동 입력</li>
+      <li><b>월간 · 주간 · 일간</b>공부 시간, 시험 D-day, 10분 단위 타임테이블</li>
+      <li><b>공부 모드</b>어두운 화면, 집중 타이머, 음악 조작</li>
+      <li><b>유리 디자인</b>7가지 파스텔 테마, 라이트·다크 전환</li>
+    </ul>
+    <div class="try"><b>테마 바꿔 보기</b><div class="themes" id="themes"></div></div>
+    <p class="stack">Kotlin · Jetpack Compose · Glance 위젯 · GitHub Actions 빌드 · AI와 함께 기획부터 배포까지</p>
+    <p class="note">데모에 보이는 일정은 모두 예시예요.</p>
+  </div>
+
+  <div class="phone todayB topRail" id="phone">
+    <div class="blobs"></div>
+    <div class="screen">
+     <div id="monthView" class="hidden"></div>
+     <div id="weekView" class="hidden"></div>
+     <div id="dayView">
+      <div class="top">
+        <button class="iconbtn" aria-label="전날"><i data-i="chevL"></i></button>
+        <div style="flex:1"><div class="d">토익 D-16</div><h2>4월 23일 금요일</h2></div>
+      </div>
+      <div class="studyCard glassy" onclick="openStudy()">
+        <span class="sIcon"><i data-i="moonStar"></i></span>
+        <span class="sText"><b>공부 모드</b><small>어두운 화면 · 집중 타이머</small></span>
+        <span class="sGo"><i data-i="play" data-s="1"></i>시작</span>
+      </div>
+      <div class="card glassy">
+        <div class="row"><span class="sec">공부 외 일정</span><button class="iconbtn" onclick="openSheet(1)" aria-label="일정 추가"><i data-i="plus"></i></button></div>
+        <div id="evlist"></div>
+      </div>
+      <div class="card glassy">
+        <div class="row"><span class="sec">할 일</span><button class="iconbtn" onclick="openSheet(0)" aria-label="할 일 추가"><i data-i="plus"></i></button></div>
+        <div id="tasklist"></div>
+      </div>
+      <div class="hint" style="padding:0 6px">일정이나 할 일을 눌러 보세요 → 수정 창이 열려요.</div>
+     </div>
+    </div>
+    <div class="nav glassy">
+      <button data-v="month" onclick="setView('month')"><i data-i="calendar"></i>월간</button>
+      <button data-v="week" onclick="setView('week')"><i data-i="list"></i>주간</button>
+      <button data-v="day" class="on" onclick="setView('day')"><i data-i="pencil"></i>일간</button>
+    </div>
+
+    <div class="lnav" id="lnav">
+      <div class="body"></div>
+      <div class="shape" id="lshape"></div>
+      <svg class="rim" id="lrim"><path id="lrimPath" fill="none" stroke-width="1.2"/></svg>
+      <div class="bump" id="lbump"></div>
+      <div class="icons" id="licons">
+        <button data-v="month" onclick="setView('month')" aria-label="월간"><i data-i="calendar"></i></button>
+        <button data-v="week" onclick="setView('week')" aria-label="주간"><i data-i="list"></i></button>
+        <button data-v="day" onclick="setView('day')" aria-label="일간"><i data-i="pencil"></i></button>
+      </div>
+    </div>
+
+    <div class="themeSheet" id="themeSheet"><b>테마 색</b><div class="themes" id="themes2"></div></div>
+    <div class="tbar" id="tbar">
+      <div class="tbody"></div>
+      <div class="tshape" id="tshape"></div>
+      <svg><path id="trim" fill="none" stroke-width="1.2"/></svg>
+      <div class="tlabel" id="tlabel"></div>
+      <div class="ticons" id="ticons">
+        <button data-r="mode" onclick="topMode()" aria-label="라이트·다크"></button>
+        <span class="tsep"></span>
+        <button data-r="theme" onclick="topTo('theme')" aria-label="테마 색"><i data-i="palette"></i></button>
+        <button data-r="font" onclick="topTo('font')" aria-label="글씨체"><i data-i="type"></i></button>
+        <button data-r="size" onclick="topTo('size')" aria-label="글씨 크기"><i data-i="textsize"></i></button>
+        <button data-r="colors" onclick="topTo('colors')" aria-label="과목·일정 색"><i data-i="tag"></i></button>
+        <button data-r="dday" onclick="topTo('dday')" aria-label="D-day"><i data-i="flag"></i></button>
+        <button data-r="quick" onclick="topTo('quick')" aria-label="플로팅 모드"><i data-i="layers"></i></button>
+        <button data-r="backup" onclick="topTo('backup')" aria-label="백업"><i data-i="download"></i></button>
+      </div>
+    </div>
+
+    <div class="rail" id="rail">
+      <div class="rbody"></div>
+      <div class="rshape" id="rshape"></div>
+      <svg><path id="rrim" fill="none" stroke-width="1.2"/></svg>
+      <div class="rlabel" id="rlabel"></div>
+      <div class="ricons" id="ricons">
+        <button data-r="mode" onclick="railMode()" aria-label="화면 모드"></button>
+        <span class="rsep"></span>
+        <button data-r="theme" onclick="railTo('theme')" aria-label="테마 색"><i data-i="palette"></i></button>
+        <button data-r="font" onclick="railTo('font')" aria-label="글씨체"><i data-i="type"></i></button>
+        <button data-r="size" onclick="railTo('size')" aria-label="글씨 크기"><i data-i="textsize"></i></button>
+        <button data-r="colors" onclick="railTo('colors')" aria-label="과목·일정 색"><i data-i="tag"></i></button>
+        <button data-r="dday" onclick="railTo('dday')" aria-label="D-day"><i data-i="flag"></i></button>
+        <button data-r="quick" onclick="railTo('quick')" aria-label="플로팅 모드"><i data-i="layers"></i></button>
+        <button data-r="backup" onclick="railTo('backup')" aria-label="백업"><i data-i="download"></i></button>
+      </div>
+    </div>
+
+    <!-- side menu -->
+    <div class="drawerScrim" id="drawerScrim" onclick="closeDrawer()"></div>
+    <div class="drawer" id="drawer">
+      <h3>설정</h3>
+      <div class="grp">화면 모드</div>
+      <div class="seg" id="modeSeg">
+        <button data-m="system" onclick="setMode('system')"><i data-i="monitor" data-s="1"></i>시스템</button>
+        <button data-m="light" onclick="setMode('light')"><i data-i="sun" data-s="1"></i>라이트</button>
+        <button data-m="dark" onclick="setMode('dark')"><i data-i="moon" data-s="1"></i>다크</button>
+      </div>
+      <div class="grp">꾸미기</div>
+      <div class="mi"><span class="ic"><i data-i="palette"></i></span><span><b>테마 색</b><small>기본 파스텔 · 바탕화면 추천 · 직접 고르기</small></span></div>
+      <div class="mi"><span class="ic"><i data-i="type"></i></span><span><b>글씨체</b><small>추천 글꼴 6종 · 휴대폰 글씨체</small></span></div>
+      <div class="mi"><span class="ic"><i data-i="textsize"></i></span><span><b>글씨 크기</b><small>앱 안 글씨를 크게·작게</small></span></div>
+      <div class="grp">일정</div>
+      <div class="mi"><span class="ic"><i data-i="tag"></i></span><span><b>과목·일정 색</b><small>과목 추가 · 과목/일정/시험 색</small></span></div>
+      <div class="mi"><span class="ic"><i data-i="flag"></i></span><span><b>D-day</b><small>시험·목표 날짜</small></span></div>
+      <div class="grp">기타</div>
+      <div class="mi"><span class="ic"><i data-i="layers"></i></span><span><b>플로팅 모드</b><small>알림창 고정 · 떠 있는 버튼</small></span></div>
+      <div class="mi"><span class="ic"><i data-i="download"></i></span><span><b>백업</b><small>백업 파일 저장 · 불러오기</small></span></div>
+    </div>
+
+    <!-- add / edit sheet -->
+    <div class="scrim" id="scrim" onclick="if(event.target===this)closeSheet()">
+      <div class="sheetwrap">
+        <div class="toggle" id="toggle">
+          <button data-t="0" onclick="setTab(0)">할 일</button>
+          <button data-t="1" onclick="setTab(1)">공부 외 일정</button>
+        </div>
+        <div class="sheet">
+          <div class="title">
+            <input id="title" placeholder="일정 제목" oninput="detect()">
+            <button class="dot" id="dot" onclick="toggleSw()" aria-label="색 고르기"></button>
+          </div>
+          <div class="detect" id="detect"></div>
+          <div class="swatches" id="swatches"></div>
+
+          <div id="taskFields">
+            <div class="field" style="margin-bottom:14px"><span class="lbl"><i data-i="calendar"></i>날짜</span><button class="chip" id="tdate" onclick="openCal('date')"></button></div>
+            <div class="lbl" style="margin-bottom:8px"><i data-i="tag"></i>과목</div>
+            <div class="wrapchips" id="subjects" style="margin-bottom:14px"></div>
+            <div class="field"><span class="lbl"><i data-i="clock"></i>계획 시간</span>
+              <div class="stepper"><button onclick="step(-10)" aria-label="10분 줄이기"><i data-i="minus" data-s="1"></i></button><b id="min" style="min-width:48px;text-align:center">1:00</b><button onclick="step(10)" aria-label="10분 늘리기"><i data-i="plus" data-s="1"></i></button></div>
+            </div>
+          </div>
+
+          <div id="eventFields" style="display:flex;flex-direction:column;gap:15px">
+            <div>
+              <div class="lbl" style="margin-bottom:8px"><i data-i="calendar"></i>기간</div>
+              <div class="range"><button class="chip" id="sdate" onclick="openCal('start')"></button><span class="arrow"><i data-i="arrowR" data-s="1"></i></span><button class="chip" id="edate" onclick="openCal('end')"></button></div>
+            </div>
+            <div class="field"><span class="lbl"><i data-i="clock"></i>하루 종일</span><div class="switch" id="allday" onclick="toggleAllDay()"></div></div>
+            <div class="range" id="timeRow">
+              <button class="chip" id="stime" onclick="openTp('start')"></button><span class="arrow"><i data-i="arrowR" data-s="1"></i></span><button class="chip" id="etime" onclick="openTp('end')"></button>
+            </div>
+            <div>
+              <div class="lbl" style="margin-bottom:8px"><i data-i="repeat"></i>반복</div>
+              <div class="wrapchips" id="repeat"></div>
+            </div>
+            <div class="days hidden" id="days"></div>
+            <div class="field hidden" id="untilRow"><span style="font-size:14px">반복 끝나는 날</span>
+              <div style="display:flex;gap:6px;align-items:center"><button class="chip sm" id="untilNone" onclick="setUntil(null)">계속</button><button class="chip" id="until" onclick="openCal('until')">날짜</button></div>
+            </div>
+          </div>
+
+          <div class="btns">
+            <button class="del" id="delBtn" onclick="del()"><i data-i="trash" data-s="1"></i>삭제</button>
+            <span><button class="cancel" onclick="closeSheet()">취소</button><button class="ok" id="okBtn" onclick="save()">추가</button></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ask" id="delAsk" onclick="if(event.target===this)closeAsk()">
+      <div class="askbox">
+        <div class="asktitle">반복되는 일정이에요</div>
+        <div class="asksub">어떻게 지울까요?</div>
+        <button onclick="delOnly()"><i data-i="calendar" data-s="1"></i>오늘(4월 23일)만 삭제</button>
+        <button class="danger" onclick="delAll()"><i data-i="trash" data-s="1"></i>이 일정 전체 삭제</button>
+        <button class="muted" onclick="closeAsk()">취소</button>
+      </div>
+    </div>
+
+    <div class="calblur" id="calBlur"></div>
+    <div class="caltint" id="calTint"></div>
+    <div class="cal" id="cal" onclick="if(event.target===this)closeCal()">
+      <div class="glass">
+        <div class="calhead">
+          <div><div class="caltitle" id="calTitle">날짜</div><div class="calmonth" id="calMonth"></div></div>
+          <div class="calnav"><button onclick="moveMonth(-1)" aria-label="이전 달"><i data-i="chevL" data-s="1"></i></button><button onclick="moveMonth(1)" aria-label="다음 달"><i data-i="chevR" data-s="1"></i></button></div>
+        </div>
+        <div class="calgrid" id="calGrid"></div>
+        <div class="calfoot"><button onclick="calToday()">오늘</button><button onclick="closeCal()">닫기</button></div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <!-- study mode -->
+    <div class="study" id="study">
+      <div class="glow" id="glow"></div><div class="glow2"></div>
+      <div class="shead"><span><i data-i="moonStar" data-s="1"></i>공부 모드 · 화면 꺼짐 방지</span><button class="gbtn" onclick="closeStudy()" aria-label="공부 모드 끝내기"><i data-i="x" data-s="1"></i></button></div>
+      <div class="stimer">
+        <div class="sub">오늘 공부 3:30 목표 중</div>
+        <div class="big" id="sclock">00:00:00</div>
+        <button class="spause" id="spause" onclick="togglePause()" aria-label="공부 타이머 일시정지"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg><span>일시정지</span></button>
+        <span class="task"><span class="cdot" style="background:#22B8CF"></span>엑셀 함수 기출 2회</span>
+      </div>
+      <canvas id="waves"></canvas>
+      <div class="player">
+        <div class="ptop"><div class="art mico" id="art"><i data-i="music"></i></div>
+          <div class="pmeta"><b id="ptitle"></b><small id="pstate"></small></div></div>
+        <div class="ctrl">
+          <button class="seek" onclick="seek(-10)" aria-label="10초 뒤로"><i data-i="rot"></i><small>10</small></button>
+          <button onclick="track(-1)" aria-label="이전 곡"><i data-i="prev"></i></button>
+          <button class="main" id="ppBtn" onclick="togglePlay()" aria-label="재생/일시정지"></button>
+          <button onclick="track(1)" aria-label="다음 곡"><i data-i="next"></i></button>
+          <button class="seek" onclick="seek(10)" aria-label="10초 앞으로"><i data-i="rotf"></i><small>10</small></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp" id="tp" onclick="if(event.target===this)closeTp()">
+      <div class="tpbox">
+        <h3><i data-i="clock" data-s="1"></i><span id="tpTitle">시작 시간</span></h3>
+        <div class="ampm"><button id="am" onclick="setAm(true)">오전</button><button id="pm" onclick="setAm(false)">오후</button></div>
+        <div class="wheels">
+          <div class="band"></div>
+          <div class="wheel" id="wh"></div><span class="colon">:</span><div class="wheel" id="wm"></div>
+        </div>
+        <div class="tpnote">숫자를 위아래로 밀어서 골라요</div>
+        <div class="btns" style="justify-content:flex-end"><button class="cancel" onclick="closeTp()">취소</button><button class="ok" onclick="applyTp()">확인</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const THEMES=[
+  {name:"분홍",accent:"#EFA3B6",tint:"#FADCE4",deep:"#A3324F",pair:"#F8DCCB",pairName:"복숭아"},
+  {name:"노랑",accent:"#F2CF5B",tint:"#FCEFC0",deep:"#7A5A00",pair:"#F7D6C6",pairName:"살구"},
+  {name:"연두",accent:"#A8D58A",tint:"#DFF0D0",deep:"#3E6B1F",pair:"#CFE9E6",pairName:"민트"},
+  {name:"하늘",accent:"#8EC5EC",tint:"#D6EAF8",deep:"#1F5F8B",pair:"#DDD7F3",pairName:"라벤더"},
+  {name:"연보라",accent:"#BBA6E8",tint:"#E6DDF7",deep:"#5B3FA0",pair:"#D2E2F5",pairName:"하늘"},
+  {name:"연회색",accent:"#BFC3C9",tint:"#E4E5E8",deep:"#45494F",pair:"#DCE3EC",pairName:"푸른 회색"},
+  {name:"아이보리",accent:"#E3D3B0",tint:"#F1E8D3",deep:"#6E5A33",pair:"#F1DAD3",pairName:"로즈 베이지"},
+];
+let themeIdx=3;
+function hueOfHex(h){const[r,g,b]=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  if(!d)return 0;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return(x*60+360)%360}
+function setTheme(i){themeIdx=i;const t=THEMES[i],ph=document.getElementById("phone");
+  ph.style.setProperty("--h",hueOfHex(t.accent));ph.style.setProperty("--ph",hueOfHex(t.pair));
+  for(const el of [ph,document.getElementById("phone2")].filter(Boolean)){el.style.setProperty("--accent",t.accent);el.style.setProperty("--deepTheme",t.deep);el.style.setProperty("--pair",t.pair)}
+  ph.style.setProperty("--accent",t.accent);ph.style.setProperty("--tint",t.tint);ph.style.setProperty("--deepTheme",t.deep);ph.style.setProperty("--pair",t.pair);
+  document.querySelectorAll("#themes button,#themes2 button").forEach(b=>b.classList.toggle("on",+b.dataset.k===i));
+  if(typeof render==="function"){render();if(typeof view!=="undefined"&&view!=="day")setView(view)}}
+
+// ---- study mode + now playing (simulated here; the app reads the real YouTube session)
+const TRACKS=[
+  {title:"Lo-fi 공부 플레이리스트 · 비 오는 카페",artist:"Study Beats",dur:3*60+56,art:"linear-gradient(135deg,#f7a8c4,#8a7bd8 55%,#2d2a5e)"},
+  {title:"집중할 때 듣는 피아노 1시간",artist:"Calm Piano",dur:4*60+20,art:"linear-gradient(135deg,#ffd6a5,#f08a8a 50%,#5b3f7a)"},
+  {title:"새벽 공부 재즈 · 잔잔한 밤",artist:"Night Jazz",dur:5*60+8,art:"linear-gradient(135deg,#9be7e0,#4a8fd8 55%,#1d2a55)"},
+];
+let ti=0,pos=84,playing=true,studyT0=0,raf=0,tick=0,energy=0;
+function mmss(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+let sCarry=5025,sPaused=false;
+const PAUSE_SVG='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>',PLAY_SVG='<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg>';
+function updPause(){const b=document.getElementById("spause");if(!b)return;b.classList.toggle("on",sPaused);b.innerHTML=(sPaused?PLAY_SVG:PAUSE_SVG)+"<span>"+(sPaused?"다시 시작":"일시정지")+"</span>";
+  b.setAttribute("aria-label",sPaused?"공부 타이머 다시 시작":"공부 타이머 일시정지");document.getElementById("sclock").classList.toggle("paused",sPaused)}
+function togglePause(){if(!sPaused){sCarry+=Math.floor((Date.now()-studyT0)/1000);sPaused=true}else{studyT0=Date.now();sPaused=false}updPause()}
+function openStudy(){document.getElementById("study").classList.add("show");studyT0=Date.now();sCarry=5025;sPaused=false;updPause();drawPlayer();
+  const c=document.getElementById("waves");c.width=c.clientWidth*2;c.height=c.clientHeight*2;
+  cancelAnimationFrame(raf);let last=performance.now();
+  const loop=now=>{const dt=(now-last)/1000;last=now;step2(dt,now/1000);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+function closeStudy(){document.getElementById("study").classList.remove("show");cancelAnimationFrame(raf)}
+function drawPlayer(){
+  // no track info any more (that needed 알림 접근): only whether music is playing, and the buttons
+  document.getElementById("glow").style.background="none";
+  document.getElementById("ptitle").innerHTML=playing?'<span class="eq"><i></i><i></i><i></i></span>재생 중':'멈춤';
+  document.getElementById("pstate").textContent=playing?'유튜브·음악 앱':'유튜브나 음악 앱을 틀어 두세요';
+  document.getElementById("ppBtn").innerHTML=icon(playing?"pause":"play");updProg()}
+function updProg(){}
+function togglePlay(){playing=!playing;drawPlayer()}
+function track(d){ti=(ti+d+TRACKS.length)%TRACKS.length;pos=0;playing=true;drawPlayer()}
+function seek(d){pos=Math.max(0,Math.min(TRACKS[ti].dur,pos+d));updProg();toast((d>0?"10초 앞으로":"10초 뒤로"))}
+function seekClick(e){const r=e.currentTarget.getBoundingClientRect();pos=(e.clientX-r.left)/r.width*TRACKS[ti].dur;updProg()}
+function step2(dt,t){
+  const el=sCarry+(sPaused?0:Math.floor((Date.now()-studyT0)/1000));
+  document.getElementById("sclock").textContent=[Math.floor(el/3600),Math.floor(el/60)%60,el%60].map(v=>String(v).padStart(2,"0")).join(":");
+  if(playing){pos+=dt;if(pos>=TRACKS[ti].dur)track(1);updProg()}
+  // fake "music energy": a beat around 84 bpm plus wobble; the app uses the real sound level
+  // smooth flow only: no beat pulse, just a slow gentle swell while playing
+  const target=(playing&&!sPaused)?.55+.08*Math.sin(t*.5):.06;
+  energy+=(target-energy)*Math.min(1,dt*1.5);
+  const c=document.getElementById("waves"),g=c.getContext("2d"),W=c.width,H=c.height,cs=getComputedStyle(document.getElementById("phone"));
+  const A=cs.getPropertyValue("--accent").trim(),P=cs.getPropertyValue("--pair").trim();
+  // glowing lines in the theme + pair colours, flowing in smooth curves
+  g.clearRect(0,0,W,H);g.globalCompositeOperation="lighter";
+  const lines=[[A,1,0,1.6],[P,.8,1.7,1.25],[A,.55,3.1,2.1],[P,.45,4.4,.9]];
+  lines.forEach(([col,amp,ph,fr],k)=>{
+    g.beginPath();
+    for(let x=0;x<=W;x+=6){const u=x/W,env=Math.sin(Math.PI*u);
+      const y=H/2+env*(H*.36)*amp*(.12+energy)*Math.sin(u*Math.PI*2*fr+t*(1.2+k*.35)+ph)*Math.cos(u*3+t*.7+k);
+      x?g.lineTo(x,y):g.moveTo(x,y)}
+    g.strokeStyle=col;g.lineWidth=k<2?4:2.5;g.globalAlpha=.85-k*.12;g.shadowColor=col;g.shadowBlur=18;g.stroke()});
+  g.globalAlpha=1;g.globalCompositeOperation="source-over";
+}
+// ---- shore seen from above: water washing up, a lumpy foam edge with its shadow, caustic light inside the water
+function hexA(h,a){h=h.replace("#","");const n=parseInt(h,16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function hash(n){const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
+function edgeY(x,W,H,t,energy,lag){
+  const wash=Math.sin(t*.45-lag)*H*.06*(.25+energy)+Math.sin(t*.21-lag*.5)*H*.025;   // the edge runs up the sand and back
+  const u=x/W;
+  // a long, gentle shoreline with soft scallops (not peaks)
+  return H*.34+wash+H*.03*Math.sin(u*6.28*.9+.8)+H*.014*Math.sin(u*6.28*2.6+t*.08+2)+H*.006*Math.sin(u*6.28*6.1-t*.15);
+}
+function smoothNoise(x){return .5+.25*Math.sin(x*.021+1.3)+.15*Math.sin(x*.057+.4)+.1*Math.sin(x*.13+2.1)}
+function drawSea(g,W,H,t,energy,A,P){
+  g.clearRect(0,0,W,H);
+  const step=3,sc=W/760;
+  const edge=[];for(let x=-6;x<=W+6;x+=step)edge.push([x,edgeY(x,W,H,t,energy,0)]);
+  // faint wet sand just above the water line
+  g.beginPath();edge.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineTo(W,0);g.lineTo(0,0);g.closePath();
+  const sand=g.createLinearGradient(0,0,0,H*.4);sand.addColorStop(0,"rgba(255,255,255,0)");sand.addColorStop(1,"rgba(255,255,255,.05)");g.fillStyle=sand;g.fill();
+  // water: shallow and pale at the edge, deeper theme colour further in
+  g.save();g.beginPath();g.moveTo(0,H);edge.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(W,H);g.closePath();
+  const wg=g.createLinearGradient(0,H*.3,0,H);wg.addColorStop(0,"rgba(235,248,255,.55)");wg.addColorStop(.18,hexA(P,.45));wg.addColorStop(.5,hexA(A,.55));wg.addColorStop(1,hexA(A,.7));
+  g.fillStyle=wg;g.fill();g.clip();
+  // caustics: wobbly crossing light lines that make an uneven net, drifting with the water
+  for(let fam=0;fam<2;fam++){const ang=fam?.55:-.48,sp=26*sc+12;
+    for(let i=-16;i<30;i++){g.beginPath();
+      for(let k=-20;k<=W+20;k+=8){const base=i*sp+k*ang;
+        const wob=Math.sin(k*.035+t*(.7+fam*.25)+i*2.3)*9*sc+Math.sin(k*.09-t*1.1+i*1.1)*4*sc+Math.sin(k*.21+t*.6+i)*1.8;
+        const yy=base+wob+((t*5*(fam?1:-1))%sp);k>-20?g.lineTo(k,yy):g.moveTo(k,yy)}
+      g.strokeStyle=`rgba(255,255,255,${fam?.20:.15})`;g.lineWidth=(1.1+.7*hash(i+fam*31))*sc+.5;g.stroke()}}
+  // milky foam spread right behind the edge
+  g.beginPath();edge.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineTo(W,H*.75);g.lineTo(0,H*.75);g.closePath();
+  const fm=g.createLinearGradient(0,H*.3,0,H*.55);fm.addColorStop(0,"rgba(255,255,255,.35)");fm.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=fm;g.fill();
+  g.restore();
+  // soft shadow the foam casts on the sand
+  g.save();g.beginPath();edge.forEach(([x,y],i)=>i?g.lineTo(x,y-2):g.moveTo(x,y-2));
+  g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=4;g.shadowColor="rgba(0,0,0,.7)";g.shadowBlur=12;g.shadowOffsetY=-5;g.stroke();g.restore();
+  // foam band: thickness changes along the shore, made of soft overlapping blobs
+  edge.forEach(([x,y])=>{const th=smoothNoise(x/sc+t*3),n=hash(Math.round(x/step)*1.7+3);
+    const r=(2.5+9*th*th+2.5*n)*sc+1.5;g.fillStyle=`rgba(255,255,255,${.55+.4*th})`;g.beginPath();g.arc(x,y+r*.55,r,0,6.28);g.fill()});
+  // bubbles and lace trailing into the water
+  for(let i=0;i<220;i++){const x=hash(i*3.1)*W,y0=edgeY(x,W,H,t,energy,0),hy=hash(i*5.7);
+    const d=4+hy*hy*H*.2,y=y0+d+Math.sin(t*.8+i)*1.5,r=(.5+hash(i*9.3)*1.8)*sc+.4;
+    const al=Math.max(0,.8-d/(H*.21))*(.55+.45*Math.sin(t*1.1+i*.7));if(al<=.04)continue;
+    g.strokeStyle=`rgba(255,255,255,${al})`;g.lineWidth=.8;g.beginPath();g.arc(x,y,r,0,6.28);g.stroke()}
+  // receding lace: a thin broken foam line left behind the last wave
+  for(let x=0;x<=W;x+=step){const y=edgeY(x,W,H,t,energy,1.3)+H*.1,n=smoothNoise(x/sc*1.7-t*4);
+    if(n<.52)continue;g.fillStyle=`rgba(255,255,255,${(n-.52)*.9})`;g.beginPath();g.arc(x,y,(1+2*(n-.52))*sc+.6,0,6.28);g.fill()}
+  // melt into the dark screen at the bottom
+  g.globalCompositeOperation="destination-out";const fade=g.createLinearGradient(0,H*.72,0,H);fade.addColorStop(0,"rgba(0,0,0,0)");fade.addColorStop(1,"rgba(0,0,0,1)");
+  g.fillStyle=fade;g.fillRect(0,H*.72,W,H*.28);g.globalCompositeOperation="source-over";
+}
+
+// ---- pinned notification: tap a line to check it
+let ntasks=[];
+function drawNotif(){const el=document.getElementById("nlist");if(!el)return;
+  el.innerHTML=ntasks.map(([t,d],i)=>`<div class="nl ${d?"d":""}" onclick="ntasks[${i}][1]=!ntasks[${i}][1];drawNotif()">${d?"☑":"☐"}  ${esc(t)}</div>`).join("");
+  const n=ntasks.filter(x=>x[1]).length;document.getElementById("ntitle").textContent=`오늘 할 일 ${n}/${ntasks.length}`;
+  document.getElementById("nbarb").style.width=(n/ntasks.length*100)+"%";}
+
+function setNav(m){const ph=document.getElementById('phone');ph.classList.toggle('navIcons',m===1);ph.classList.toggle('navLiquid',m===2);
+  document.querySelectorAll('#nmode button').forEach((b,i)=>b.classList.toggle('on',i===m));if(m===2)liquidTo(view,true)}
+// ---- liquid bar geometry
+let lx=null,lraf=0;
+function lpath(W,H,cx){const T=26,r=22,b=58,sh=24,h=0;
+  cx=Math.max(b+sh+r,Math.min(W-b-sh-r,cx));
+  return `M${r},${T} L${cx-b-sh},${T} C${cx-b},${T} ${cx-b},${h} ${cx-b+sh},${h} L${cx+b-sh},${h} C${cx+b},${h} ${cx+b},${T} ${cx+b+sh},${T} L${W-r},${T} Q${W},${T} ${W},${T+r} L${W},${H-r} Q${W},${H} ${W-r},${H} L${r},${H} Q0,${H} 0,${H-r} L0,${T+r} Q0,${T} ${r},${T} Z`}
+const LABELS={month:["월간","2027년 4월"],week:["주간","4/19 – 4/25"],day:["일간","4월 23일 · 할 일 1개"]};
+function liquidTo(v,instant){const nav=document.getElementById('lnav');if(!nav)return;const W=nav.clientWidth,H=nav.clientHeight;
+  const btn=[...document.querySelectorAll('#licons button')].find(b=>b.dataset.v===v);if(!btn)return;
+  document.querySelectorAll('#licons button').forEach(b=>b.classList.toggle('on',b===btn));
+  const target=btn.offsetLeft+btn.offsetWidth/2;const from=(lx==null||instant)?target:lx;const t0=performance.now();
+  const bump=document.getElementById('lbump');bump.style.opacity=0;
+  cancelAnimationFrame(lraf);
+  const step=now=>{let k=Math.min(1,(now-t0)/450);const e=1-Math.pow(1-k,3);
+    // overshoot a little, like liquid settling
+    const o=k<1?Math.sin(k*Math.PI)*0.06*(target-from):0;lx=from+(target-from)*e+o;
+    const d=lpath(W,H,lx);document.getElementById('lshape').style.clipPath=`path('${d}')`;
+    const rim=document.getElementById('lrimPath');rim.setAttribute('d',d);rim.setAttribute('stroke',getComputedStyle(document.getElementById('phone')).getPropertyValue('--rim'));
+    bump.style.left=Math.max(108,Math.min(W-108,lx))+'px';
+    if(k<1)lraf=requestAnimationFrame(step);else{const L=LABELS[v]||["",""];bump.innerHTML=`${L[0]}<small>${L[1]}</small>`;bump.style.opacity=1}};
+  lraf=requestAnimationFrame(step)}
+function setToday(m){document.getElementById('phone').classList.toggle('todayB',m==='B');document.querySelectorAll('#tmode button').forEach((b,i)=>b.classList.toggle('on',(i===0)===(m==='A')));setView('month')}
+// ---- right settings rail with the same liquid bulge (to the left)
+const RLABEL={mode:"화면 모드",theme:"테마 색",font:"글씨체",size:"글씨 크기",colors:"과목·<br>일정 색",dday:"D-day",quick:"플로팅 모드",backup:"백업"};
+let ry=null,rdepth=0,rsel=null,rraf=0;
+function rpath(W,H,cy,depth){const x0=W-44,r=22,b=22,sh=20;
+  let d=`M${x0+r},0 L${W-r},0 Q${W},0 ${W},${r} L${W},${H-r} Q${W},${H} ${W-r},${H} L${x0+r},${H} Q${x0},${H} ${x0},${H-r}`;
+  if(depth>0.5){cy=Math.max(b+sh+r,Math.min(H-b-sh-r,cy));const xb=x0-depth;
+    d+=` L${x0},${cy+b+sh} C${x0},${cy+b} ${xb},${cy+b} ${xb},${cy+b-sh} L${xb},${cy-b+sh} C${xb},${cy-b} ${x0},${cy-b} ${x0},${cy-b-sh}`}
+  return d+` L${x0},${r} Q${x0},0 ${x0+r},0 Z`}
+function railDraw(){const rail=document.getElementById('rail'),W=rail.clientWidth,H=rail.clientHeight;
+  const d=rpath(W,H,ry??H/2,rdepth);document.getElementById('rshape').style.clipPath=`path('${d}')`;
+  const rim=document.getElementById('rrim');rim.setAttribute('d',d);rim.setAttribute('stroke',getComputedStyle(document.getElementById('phone')).getPropertyValue('--rim'));
+  const L=document.getElementById('rlabel');L.style.top=Math.max(64,Math.min(H-64,ry??0))+'px';}
+function railAnim(toY,toDepth,label){const t0=performance.now(),fy=ry??toY,fd=rdepth;const L=document.getElementById('rlabel');L.style.opacity=0;
+  cancelAnimationFrame(rraf);const step=now=>{const k=Math.min(1,(now-t0)/420),e=1-Math.pow(1-k,3),o=k<1?Math.sin(k*Math.PI)*0.06*(toY-fy):0;
+    ry=fy+(toY-fy)*e+o;rdepth=fd+(toDepth-fd)*e;railDraw();
+    if(k<1)rraf=requestAnimationFrame(step);else if(label){L.innerHTML=label;L.style.opacity=1}};rraf=requestAnimationFrame(step)}
+function railTo(id){const btns=[...document.querySelectorAll('#ricons button')];
+  if(rsel===id){rsel=null;btns.forEach(b=>b.classList.remove('on'));railAnim(ry??0,0,null);return}
+  rsel=id;const b=btns.find(x=>x.dataset.r===id);btns.forEach(x=>x.classList.toggle('on',x===b));
+  railAnim(b.offsetTop+b.offsetHeight/2,74,RLABEL[id]);toast(RLABEL[id].replace('<br>',' ')+" 설정 창이 열려요 (미리보기에선 생략)")}
+function railMode(){mode=mode==="system"?"light":mode==="light"?"dark":"system";applyMode();
+  const b=document.querySelector('#ricons button[data-r=mode]');b.innerHTML=icon(mode==="dark"?"moon":mode==="light"?"sun":"monitor");
+  rsel='mode';document.querySelectorAll('#ricons button').forEach(x=>x.classList.toggle('on',x===b));
+  railAnim(b.offsetTop+b.offsetHeight/2,74,"화면 모드<br><small style='font-weight:600;color:var(--sub)'>"+({system:"시스템",light:"라이트",dark:"다크"})[mode]+"</small>")}
+
+// ---- top settings strip with a drop hanging under the chosen icon
+const TLABEL={mode:"화면 모드",theme:"테마 색",font:"글씨체",size:"글씨 크기",colors:"과목·일정 색",dday:"D-day",quick:"플로팅 모드",backup:"백업"};
+let tx=null,tdepth=0,tsel=null,traf=0;
+function tpath(W,cx,depth){const B=40,b=40,sh=18;let d=`M0,0 L${W},0 L${W},${B}`;
+  if(depth>.5){cx=Math.max(b+sh+4,Math.min(W-b-sh-4,cx));const yb=B+depth;
+    d+=` L${cx+b+sh},${B} C${cx+b},${B} ${cx+b},${yb} ${cx+b-sh},${yb} L${cx-b+sh},${yb} C${cx-b},${yb} ${cx-b},${B} ${cx-b-sh},${B}`}
+  return d+` L0,${B} Z`}
+function topDraw(){const bar=document.getElementById('tbar'),W=bar.clientWidth;const d=tpath(W,tx??W/2,tdepth);
+  document.getElementById('tshape').style.clipPath=`path('${d}')`;
+  const rim=document.getElementById('trim');rim.setAttribute('d',d);rim.setAttribute('stroke',getComputedStyle(document.getElementById('phone')).getPropertyValue('--rim'));
+  document.getElementById('tlabel').style.left=Math.max(62,Math.min(W-62,tx??0))+'px'}
+function topAnim(toX,toDepth,label){const t0=performance.now(),fx=tx??toX,fd=tdepth,L=document.getElementById('tlabel');L.style.opacity=0;
+  cancelAnimationFrame(traf);const step=now=>{const k=Math.min(1,(now-t0)/420),e=1-Math.pow(1-k,3),o=k<1?Math.sin(k*Math.PI)*.06*(toX-fx):0;
+    tx=fx+(toX-fx)*e+o;tdepth=fd+(toDepth-fd)*e;topDraw();if(k<1)traf=requestAnimationFrame(step);else if(label){L.innerHTML=label;L.style.opacity=1}};traf=requestAnimationFrame(step)}
+function topTo(id){const btns=[...document.querySelectorAll('#ticons button')];
+  if(tsel===id){tsel=null;btns.forEach(b=>b.classList.remove('on'));topAnim(tx??0,0,null);document.getElementById('themeSheet').classList.remove('show');return}
+  tsel=id;const b=btns.find(x=>x.dataset.r===id);btns.forEach(x=>x.classList.toggle('on',x===b));
+  topAnim(b.offsetLeft+b.offsetWidth/2,22,TLABEL[id]);
+  document.getElementById('themeSheet').classList.toggle('show',id==='theme');
+  if(id!=='theme')toast("앱에서는 여기서 '"+TLABEL[id]+"' 설정 창이 열려요")}
+function topMode(){
+  // no drop for this button; the new mode spreads out softly from where it was tapped
+  const b=document.querySelector('#ticons button[data-r=mode]'),r=b.getBoundingClientRect();
+  document.documentElement.style.setProperty('--ox',(r.left+r.width/2)+'px');document.documentElement.style.setProperty('--oy',(r.top+r.height/2)+'px');
+  const go=()=>{mode=isDark()?"light":"dark";applyMode();b.innerHTML=icon(mode==="dark"?"moon":"sun")};
+  if(document.startViewTransition)document.startViewTransition(go);else go()}
+
+// ---- views
+let view="day";
+function setView(v){view=v;
+  ["day","month","week"].forEach(k=>document.getElementById(k+"View").classList.toggle("hidden",k!==v));
+  document.querySelectorAll(".nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(document.getElementById("phone").classList.contains("navLiquid"))liquidTo(v);
+  document.querySelector(".screen").scrollTop=0;
+  if(v==="month")renderMonth();if(v==="week")renderWeek();}
+const EXAMS=[{name:"토익",date:"2027-05-09"},{name:"컴활 1급",date:"2027-06-20"},{name:"한국사",date:"2027-04-03"}];
+const EXAM_COLOR="#FF922B";
+const STUDY={"2027-04-01":180,"2027-04-02":210,"2027-04-05":150,"2027-04-06":240,"2027-04-07":200,"2027-04-08":90,"2027-04-09":260,
+  "2027-04-12":120,"2027-04-13":200,"2027-04-14":230,"2027-04-15":180,"2027-04-16":150,"2027-04-19":210,"2027-04-20":240,"2027-04-21":190,"2027-04-22":170};
+const WEEKTASKS={"2027-04-19":[["a","토익 LC 파트2"]],"2027-04-20":[["b","컴활 필기 1과목"]],"2027-04-21":[["c","파이썬 조건문"]],"2027-04-22":[["a","단어 100개"],["b","엑셀 피벗 연습"]],"2027-04-24":[["a","토익 모의고사 1회"]],"2027-04-25":[["c","주간 복습"]]};
+function dd(a,b){return Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5)}
+function addD(s,n){const d=new Date(s+"T00:00");d.setDate(d.getDate()+n);return iso(d)}
+/** Same rule the app will use: does this schedule fall on this date? */
+function occurs(e,v){
+  if((e.skip||[]).includes(v))return false;
+  const span=dd(e.start,e.end),k=dd(e.start,v);if(k<0)return false;
+  if(e.until&&v>e.until&&e.repeat!=="none"){/* until bounds occurrence starts */}
+  switch(e.repeat){
+    case"none":return k<=span;
+    case"daily":return !e.until||v<=e.until;
+    case"weekly":return k%7<=span&&(!e.until||addD(v,-(k%7))<=e.until);
+    case"yearly":{const d=new Date(v+"T00:00");for(const y of[d.getFullYear(),d.getFullYear()-1]){const o=y+e.start.slice(4);const j=dd(o,v);
+      if(o>=e.start&&j>=0&&j<=span&&(!e.until||o<=e.until))return true}return false}
+    case"days":{const dow=(new Date(v+"T00:00").getDay()+6)%7;return e.days.includes(dow)&&(!e.until||v<=e.until)}
+  }return false;
+}
+function evColor(e){return e.color||DEFAULT_EVENT}
+function renderMonth(){
+  const y=2027,m=3,first=new Date(y,m,1),lead=first.getDay(),start=addD(iso(first),-lead);
+  const dch=EXAMS.find(x=>x.date>=TODAY);
+  let h=`<div class="mhead"><button class="iconbtn">${icon("chevL")}</button><h2>${y}년 ${m+1}월</h2><button class="iconbtn">${icon("chevR")}</button>
+    <span class="dchip">${dch.name} D-${dd(TODAY,dch.date)}</span></div>
+    <div class="wdrow">${KD.map((d,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${d}</span>`).join("")}</div><div class="mgrid glassy">`;
+  let total=0;
+  for(let i=0;i<42;i++){const v=addD(start,i),d=new Date(v+"T00:00"),inM=d.getMonth()===m,dow=d.getDay();
+    let labels="";
+    if(inM){
+      EXAMS.filter(x=>x.date===v).forEach(x=>{const c=label(EXAM_COLOR);labels+=`<div class="ml" style="background:${c.bg};color:${c.fg}">${x.name}</div>`});
+      events.filter(e=>occurs(e,v)).slice(0,2).forEach(e=>{const c=label(evColor(e));
+        // multi-day: connect across cells, title only on the first day of the run or of the week row
+        const multi=e.start!==e.end&&e.repeat==="none";let cls="";
+        if(multi){const isS=v===e.start,isE=v===e.end;cls=isS&&isE?"":isS?"s":isE?"e":"mid";
+          if(!isS&&dow!==0)cls+=" blank";}
+        labels+=`<div class="ml ${cls}" style="background:${c.bg};color:${c.fg}">${esc(e.title)}</div>`});
+    }
+    const mins=inM?(STUDY[v]||0):0;total+=mins;
+    const ncls=(v===TODAY?"today ":"")+(dow===0?"sun":dow===6?"sat":"");
+    h+=`<div class="mc ${inM?"":"out"} ${v===TODAY?"today":""}" onclick="setView('day')"><div class="n ${ncls}">${d.getDate()}</div>${labels}
+      ${mins?`<div class="sbar">${fmt(mins)}<i><b style="width:${Math.min(100,mins/420*100)}%"></b></i></div>`:""}</div>`;
+  }
+  h+=`</div><div class="legend"><span><em style="background:color-mix(in srgb,var(--accent) 80%,transparent)"></em>공부 시간</span>
+    <span><em style="background:${label(EXAM_COLOR).bg}"></em>시험</span><span><em style="background:${label(DEFAULT_EVENT).bg}"></em>공부 외 일정</span></div>
+    <div class="card glassy"><div class="row"><span class="sec">이번 달 공부 시간</span><b style="font-size:18px">${fmt(total)}</b></div>
+    <div class="bar" style="margin:8px 0 6px"><b style="width:${Math.min(100,total/6000*100)}%"></b></div><span class="hint">목표 100시간 기준</span></div>`;
+  document.getElementById("monthView").innerHTML=h;
+}
+function renderWeek(){
+  const ws="2027-04-19";const days=[...Array(7)].map((_,i)=>addD(ws,i));
+  const actual=days.reduce((a,v)=>a+(STUDY[v]||0),0),planned=1260;
+  const dch=EXAMS.find(x=>x.date>=TODAY);
+  let h=`<div class="mhead"><button class="iconbtn">${icon("chevL")}</button><div><h2 style="font-size:20px">4/19 – 4/25</h2><div class="hint">월요일 시작</div></div>
+    <button class="iconbtn">${icon("chevR")}</button><span class="dchip">${dch.name} D-${dd(TODAY,dch.date)}</span></div>
+    <div class="card glassy"><span class="sec">이번 주 목표</span>
+      <div style="margin:8px 0 4px"><span class="pill" style="background:var(--soft);color:var(--hi)">토익 · 컴활</span></div>
+      <div style="font-size:14px;line-height:1.55">토익 RC 파트5·6, 컴활 필기 1과목, 주말 모의고사</div>
+      <div class="row" style="margin:8px 0 6px"><span class="hint">실제 ${fmt(actual)}</span><span class="hint">계획 ${fmt(planned)}</span></div>
+      <div class="bar"><b style="width:${Math.min(100,actual/planned*100)}%"></b></div></div>`;
+  days.forEach(v=>{const d=new Date(v+"T00:00"),dow=d.getDay();
+    let lines="";
+    EXAMS.filter(x=>x.date===v).forEach(x=>{const c=label(EXAM_COLOR);lines+=`<div class="ln"><span class="pill" style="background:${c.bg};color:${c.fg}">${icon("flag",1)}</span>${x.name}</div>`});
+    events.filter(e=>occurs(e,v)).forEach(e=>{const c=label(evColor(e));
+      lines+=`<div class="ln" style="color:${c.fg}"><span class="cdot" style="background:${evColor(e)}"></span>${e.time?ko(e.time)+" ":""}${esc(e.title)}${e.repeat!=="none"?" "+icon("repeat",1):""}</div>`});
+    (v===TODAY?tasks.map(t=>[t.subject,t.text]):(WEEKTASKS[v]||[])).forEach(([sid,txt])=>{const sj=SUBJECTS.find(x=>x.id===sid);
+      lines+=`<div class="ln"><span class="cdot" style="background:${sj?sj.color:"#999"}"></span>${esc(txt)}</div>`});
+    if(!lines)lines=`<div class="hint">—</div>`;
+    const mins=STUDY[v]||0,past=v<=TODAY;
+    h+=`<div class="wrow glassy ${v===TODAY?"today":""}" onclick="setView('day')">
+      <div class="wd2"><small style="color:${dow===0?"var(--sun)":dow===6?"var(--sat)":"var(--sub)"}">${KD[dow]}</small><b>${d.getDate()}</b></div>
+      <div class="wl">${lines}</div><div class="wr">${fmt(past?mins:180)}<small>${past?"실제":"계획"}</small></div></div>`});
+  document.getElementById("weekView").innerHTML=h;
+}
+
+// ---- single-colour line icons (24px grid, 1.6 stroke, round ends)
+const ICONS={
+  music:'<path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  moonStar:'<path d="M18.5 14.5A7.5 7.5 0 0 1 9.5 5.5a7.5 7.5 0 1 0 9 9z"/><path d="M17 3.5v3M15.5 5h3"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+  pause:'<path d="M8 5.5v13M16 5.5v13" stroke-width="3"/>',
+  next:'<path d="M6 6l9 6-9 6z" fill="currentColor"/><path d="M18 6v12" stroke-width="2"/>',
+  prev:'<path d="M18 6l-9 6 9 6z" fill="currentColor"/><path d="M6 6v12" stroke-width="2"/>',
+  rot:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4h4"/>',
+  rotf:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  list:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="17.5" r=".9"/>',
+  pencil:'<path d="M4 20l1-4.2L15.8 5a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M13.8 7l3.2 3.2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  chevL:'<path d="M14.5 5.5L8 12l6.5 6.5"/>', chevR:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+  arrowR:'<path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/>',
+  repeat:'<path d="M16.5 3l3 3-3 3"/><path d="M4.5 11V9.5A3.5 3.5 0 0 1 8 6h11.5"/><path d="M7.5 21l-3-3 3-3"/><path d="M19.5 13v1.5A3.5 3.5 0 0 1 16 18H4.5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  trash:'<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10.2 11v5M13.8 11v5"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon:'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  monitor:'<rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M8.5 20.5h7M12 16.5v4"/>',
+  palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.6-.7 1.6-1.5 0-1.2.9-1.9 2-1.9h1.6a3.3 3.3 0 0 0 3.3-3.3c0-5.6-3.8-10.3-8.5-10.3z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.3" r="1"/><circle cx="15" cy="7.8" r="1"/>',
+  type:'<path d="M5 7V5h14v2M12 5v14M9.5 19h5"/>',
+  textsize:'<path d="M3 18.5l4.2-11 4.2 11M4.6 14.5h5.2M13.5 18.5l3-7.5 3 7.5M14.6 16h3.8"/>',
+  tag:'<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/>',
+  flag:'<path d="M5.5 21V4M5.5 4.5h11.5l-2.2 4 2.2 4H5.5"/>',
+  layers:'<path d="M12 3.5l8.5 4.7L12 13 3.5 8.2z"/><path d="M3.5 12.4L12 17.2l8.5-4.8"/><path d="M3.5 16.4L12 21.2l8.5-4.8"/>',
+  download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  check:'<path d="M5 12.5l4.2 4.2L19 7"/>',
+};
+function icon(n,small){return`<svg class="i${small?" s":""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`}
+function paintIcons(root){(root||document).querySelectorAll("i[data-i]").forEach(el=>{el.outerHTML=icon(el.dataset.i,el.dataset.s)})}
+
+// ---- light / dark
+let mode="system";
+function sysDark(){return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches}
+function isDark(){return mode==="dark"||(mode==="system"&&sysDark())}
+function applyMode(){
+  document.getElementById("phone").classList.toggle("dark",isDark());
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  try{railDraw()}catch(e){}
+  try{topDraw()}catch(e){}
+  render();if(view!=='day')setView(view);if(document.getElementById("scrim").classList.contains("show"))syncAll();
+}
+function setMode(m){mode=m;applyMode()}
+function toggleMode(){mode=isDark()?"light":"dark";applyMode()}
+function openDrawer(){document.getElementById("drawer").classList.add("show");document.getElementById("drawerScrim").classList.add("show")}
+function closeDrawer(){document.getElementById("drawer").classList.remove("show");document.getElementById("drawerScrim").classList.remove("show")}
+
+const COLORS=["#FF6B6B","#FF922B","#FCC419","#94D82D","#51CF66","#20C997","#22B8CF","#4DABF7","#5C7CFA","#845EF7","#CC5DE8","#F06595"];
+const DEFAULT_EVENT="#845EF7";
+const SUBJECTS=[{id:"a",name:"영어",color:"#4DABF7"},{id:"b",name:"컴활",color:"#22B8CF"},{id:"c",name:"코딩",color:"#845EF7"}];
+const DOW=["월","화","수","목","금","토","일"];
+const REPEATS=[["none","안 함"],["daily","매일"],["weekly","매주"],["yearly","매년"],["days","요일 선택"]];
+
+let events=[
+  {id:1,title:"스터디 모임",color:"#20C997",start:"2027-04-01",end:"2027-04-01",time:"19:00",endTime:"21:00",repeat:"days",days:[1,4],until:null},
+  {id:2,title:"제주 여행",color:"",start:"2027-04-23",end:"2027-04-25",time:"",endTime:"",repeat:"none",days:[],until:null},
+];
+let tasks=[{id:1,text:"토익 RC 파트5 30문항",subject:"a",min:60,done:true},{id:2,text:"엑셀 함수 기출 2회",subject:"b",min:90,done:false},{id:3,text:"파이썬 반복문 복습",subject:"c",min:40,done:false}];
+
+// ---- colour helpers (same rule as the app: text auto-darkened until readable)
+function hex2rgb(h){h=h.replace("#","");return[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)}
+function lum(c){const f=v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);const[r,g,b]=c.map(f);return .2126*r+.7152*g+.0722*b}
+function contrast(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function mix(a,b,t){return a.map((v,i)=>v+(b[i]-v)*t)}
+function toHex(c){return"#"+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,"0")).join("")}
+function readable(c,bg){let x=c.slice();for(let i=0;i<30&&contrast(x,bg)<4.5;i++)x=x.map(v=>v*.9);return x}
+function brighten(c,bg){let x=c.slice();for(let i=0;i<30&&contrast(x,bg)<4.5;i++)x=x.map(v=>v+(1-v)*.12);return x}
+function label(hex){const c=hex2rgb(hex);
+  if(isDark()){const card=[.11,.15,.2],bg=mix(card,c,.28);return{bg:toHex(bg),fg:toHex(brighten(c,bg))}}
+  const bg=mix(c,[1,1,1],.78);return{bg:toHex(bg),fg:toHex(readable(c,bg))}}
+
+function ko(t){if(!t)return"";let[h,m]=t.split(":").map(Number);return(h<12?"오전 ":"오후 ")+((h%12)||12)+":"+String(m).padStart(2,"0")}
+function md(s){const d=new Date(s+"T00:00");return(d.getMonth()+1)+"/"+d.getDate()}
+function repText(e){
+  if(e.repeat==="none")return e.start!==e.end?`${md(e.start)} – ${md(e.end)}`:"";
+  let t={daily:"매일",weekly:"매주",yearly:"매년"}[e.repeat]||("매주 "+e.days.map(i=>DOW[i]).join("·"));
+  if(e.start!==e.end&&e.repeat!=="days")t+=` · ${md(e.start)}–${md(e.end)}`;
+  return t+(e.until?` · ${md(e.until)}까지`:"");
+}
+function render(){
+  const el=document.getElementById("evlist");el.innerHTML="";
+  events.filter(e=>!(e.skip||[]).includes(TODAY)).forEach(e=>{const c=label(e.color||DEFAULT_EVENT);const tt=e.time?(ko(e.time)+(e.endTime?" – "+ko(e.endTime):"")):"하루 종일";
+    const r=repText(e);
+    el.insertAdjacentHTML("beforeend",`<div class="item" onclick="openSheet(1,${e.id})"><span class="pill" style="background:${c.bg};color:${c.fg}">${tt}</span><div style="flex:1"><div style="font-size:14px">${esc(e.title)}</div>${r?`<div class="rep">${icon("repeat",1)}${r}</div>`:""}</div></div>`)});
+  const tl=document.getElementById("tasklist");tl.innerHTML="";
+  tasks.forEach(t=>{const s=SUBJECTS.find(x=>x.id===t.subject);const c=label(s?s.color:"#5F6368");
+    tl.insertAdjacentHTML("beforeend",`<div class="item" onclick="openSheet(0,${t.id})"><span class="chk ${t.done?"on":""}" onclick="event.stopPropagation();tasks=tasks.map(x=>x.id===${t.id}?{...x,done:!x.done}:x);render()"></span><div style="flex:1"><span class="pill" style="background:${c.bg};color:${c.fg}">${s?s.name:""}</span><div style="font-size:14px;margin-top:3px">${esc(t.text)}</div></div><span class="hint">${fmt(t.min)}</span></div>`)});
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmt(m){return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")}
+
+// ---- sheet state
+let st={};
+function openSheet(tab,id){
+  const ed=id!=null;
+  if(tab===1){const e=ed?events.find(x=>x.id===id):null;
+    st={tab:1,id:ed?id:null,title:e?e.title:"",color:e?e.color:"",start:e?e.start:"2027-04-23",end:e?e.end:"2027-04-23",
+      time:e?e.time:"19:00",endTime:e?e.endTime:"20:00",allDay:e?!e.time:false,repeat:e?e.repeat:"none",days:e?e.days.slice():[4],until:e?e.until:null,
+      subject:"a",min:60,date:"2027-04-23"};
+  }else{const t=ed?tasks.find(x=>x.id===id):null;
+    st={tab:0,id:ed?id:null,title:t?t.text:"",subject:t?t.subject:"a",min:t?t.min:60,date:"2027-04-23",
+      color:"",start:"2027-04-23",end:"2027-04-23",time:"19:00",endTime:"20:00",allDay:false,repeat:"none",days:[4],until:null};}
+  st.edit=ed;
+  document.getElementById("title").value=st.title;
+  document.getElementById("toggle").classList.toggle("hidden",ed);
+  document.getElementById("delBtn").style.visibility=ed?"visible":"hidden";
+  document.getElementById("okBtn").textContent=ed?"저장":"추가";
+  document.getElementById("detect").classList.remove("show");
+  document.getElementById("swatches").classList.remove("show");
+  setTab(tab);
+  document.getElementById("scrim").classList.add("show");
+}
+function closeSheet(){document.getElementById("scrim").classList.remove("show")}
+function setTab(t){st.tab=t;
+  document.querySelectorAll("#toggle button").forEach(b=>b.classList.toggle("on",+b.dataset.t===t));
+  document.getElementById("taskFields").classList.toggle("hidden",t!==0);
+  document.getElementById("eventFields").classList.toggle("hidden",t!==1);
+  document.getElementById("title").placeholder=t?"일정 제목  (예: 오후 7시 스터디)":"할 일  (예: 인강 1시간 30분)";
+  syncAll();
+}
+function syncAll(){
+  // colour dot: task → subject colour, event → own colour / default
+  const dot=document.getElementById("dot");
+  dot.style.background=st.tab===0?(SUBJECTS.find(s=>s.id===st.subject)||{}).color:(st.color||DEFAULT_EVENT);
+  dot.style.display="block";
+  // swatches
+  const sw=document.getElementById("swatches");sw.innerHTML="";
+  if(st.tab===1){sw.insertAdjacentHTML("beforeend",`<button class="sw def ${st.color?"":"on"}" onclick="pickColor('')">기본</button>`);
+    COLORS.forEach(c=>sw.insertAdjacentHTML("beforeend",`<button class="sw ${st.color===c?"on":""}" style="background:${c}" onclick="pickColor('${c}')"></button>`));}
+  else SUBJECTS.forEach(s=>sw.insertAdjacentHTML("beforeend",`<button class="sw ${st.subject===s.id?"on":""}" style="background:${s.color}" title="${s.name}" onclick="pickSubject('${s.id}')"></button>`));
+  // subjects
+  const sj=document.getElementById("subjects");sj.innerHTML="";
+  SUBJECTS.forEach(s=>{const on=s.id===st.subject;const c=label(s.color);
+    sj.insertAdjacentHTML("beforeend",`<button class="chip sm" style="border:0;background:${on?s.color:c.bg};color:${on?"#fff":c.fg};${on?"text-shadow:0 1px 2px rgba(0,0,0,.25)":""}" onclick="pickSubject('${s.id}')">${s.name}</button>`)});
+  document.getElementById("tdate").textContent=kd(st.date);
+  document.getElementById("min").textContent=fmt(st.min);
+  // event
+  document.getElementById("sdate").textContent=kd(st.start);document.getElementById("edate").textContent=kd(st.end);
+  document.getElementById("allday").classList.toggle("on",st.allDay);
+  document.getElementById("timeRow").classList.toggle("hidden",st.allDay);
+  document.getElementById("stime").textContent=ko(st.time);document.getElementById("etime").textContent=ko(st.endTime);
+  const rp=document.getElementById("repeat");rp.innerHTML="";
+  REPEATS.forEach(([k,n])=>rp.insertAdjacentHTML("beforeend",`<button class="chip sm ${st.repeat===k?"on":""}" onclick="setRepeat('${k}')">${n}</button>`));
+  const dd=document.getElementById("days");dd.innerHTML="";dd.classList.toggle("hidden",st.repeat!=="days");
+  DOW.forEach((d,i)=>dd.insertAdjacentHTML("beforeend",`<button class="${st.days.includes(i)?"on":""}" onclick="toggleDay(${i})">${d}</button>`));
+  document.getElementById("untilRow").classList.toggle("hidden",st.repeat==="none");
+  document.getElementById("untilNone").classList.toggle("on",!st.until);
+  document.getElementById("until").textContent=st.until?kd(st.until):"날짜";
+  document.getElementById("until").classList.toggle("on",!!st.until);
+}
+function toggleSw(){document.getElementById("swatches").classList.toggle("show")}
+function pickColor(c){st.color=c;syncAll()}
+function pickSubject(id){st.subject=id;syncAll()}
+function step(d){st.min=Math.max(0,Math.min(600,st.min+d));syncAll()}
+function toggleAllDay(){st.allDay=!st.allDay;syncAll()}
+function setRepeat(k){st.repeat=k;syncAll()}
+function toggleDay(i){st.days=st.days.includes(i)?st.days.filter(x=>x!==i):[...st.days,i].sort();syncAll()}
+function setUntil(v){st.until=v||null;syncAll()}
+function fixEnd(){st.start=document.getElementById("sdate").value;if(st.end<st.start)st.end=st.start;syncAll()}
+
+// ---- time detection (same rules will go into the app)
+function parseClock(text){
+  const re=/(오전|오후|아침|낮|저녁|밤)?\s*(\d{1,2})(?:\s*:\s*(\d{2})|\s*시(?!간)\s*(?:(반)|(\d{1,2})\s*분)?)/g;
+  const out=[];let m,lastMer=null;
+  while((m=re.exec(text))){
+    let h=+m[2],min=m[3]?+m[3]:m[4]?30:m[5]?+m[5]:0;
+    if(h>23||min>59)continue;
+    let mer=m[1]||null;
+    if(!mer&&out.length&&lastMer)mer=lastMer; // "오후 2시~4시" → 4시도 오후
+    if(mer&&/오후|저녁|밤|낮/.test(mer)&&h<12&&!(mer==="낮"&&h>=10))h+=12;
+    else if(mer&&/오전|아침/.test(mer)&&h===12)h=0;
+    else if(!mer&&h>=1&&h<=6)h+=12; // 표시 없는 1~6시는 오후로
+    lastMer=m[1]||lastMer;
+    out.push(String(h).padStart(2,"0")+":"+String(min).padStart(2,"0"));
+    if(out.length===2)break;
+  }
+  return out;
+}
+function parseDuration(text){
+  let m=text.match(/(\d+(?:\.\d+)?)\s*시간(?:\s*(반)|\s*(\d{1,2})\s*분)?/);
+  if(m)return Math.round(parseFloat(m[1])*60)+(m[2]?30:m[3]?+m[3]:0);
+  m=text.match(/(\d{1,3})\s*분(?!기)/);
+  if(m&&!/\d\s*시/.test(text))return +m[1];
+  return null;
+}
+function detect(){
+  st.title=document.getElementById("title").value;
+  const box=document.getElementById("detect");
+  if(st.tab===1){const t=parseClock(st.title);
+    if(t.length){st.allDay=false;st.time=t[0];
+      st.endTime=t[1]||addHour(t[0]);
+      box.innerHTML=icon("clock",1)+`${ko(st.time)}${t[1]?" – "+ko(st.endTime):""} 을(를) 시간 칸에 넣었어요`;box.classList.add("show");syncAll();}
+    else box.classList.remove("show");
+  }else{const d=parseDuration(st.title);
+    if(d){st.min=Math.min(600,d);box.innerHTML=icon("clock",1)+`계획 시간 ${fmt(st.min)} 으로 맞췄어요`;box.classList.add("show");syncAll();}
+    else box.classList.remove("show");}
+}
+function addHour(t){let[h,m]=t.split(":").map(Number);h=Math.min(23,h+1);return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}
+
+function save(){
+  st.title=document.getElementById("title").value.trim();if(!st.title)return;
+  if(st.tab===1){const e={id:st.id??Date.now(),title:st.title,color:st.color,start:st.start,end:st.end,time:st.allDay?"":st.time,endTime:st.allDay?"":st.endTime,repeat:st.repeat,days:st.days,until:st.until};
+    if(st.edit)events=events.map(x=>x.id===st.id?e:x);else events.push(e);}
+  else{const t={id:st.id??Date.now(),text:st.title,subject:st.subject,min:st.min,done:false};
+    if(st.edit)tasks=tasks.map(x=>x.id===st.id?{...t,done:x.done}:x);else tasks.push(t);}
+  closeSheet();render();if(view!=='day')setView(view);
+}
+const TODAY="2027-04-23";
+function del(){
+  if(st.tab===1){const e=events.find(x=>x.id===st.id);
+    if(e&&(e.repeat!=="none"||e.start!==e.end)){document.getElementById("delAsk").classList.add("show");return}
+    events=events.filter(x=>x.id!==st.id);}
+  else tasks=tasks.filter(x=>x.id!==st.id);
+  closeSheet();render();
+}
+function delOnly(){const e=events.find(x=>x.id===st.id);e.skip=[...(e.skip||[]),TODAY];closeAsk();closeSheet();render();
+  toast("4월 23일 일정만 지웠어요. 다른 날은 그대로예요.")}
+function delAll(){events=events.filter(x=>x.id!==st.id);closeAsk();closeSheet();render();toast("이 일정을 모든 날짜에서 지웠어요.")}
+function closeAsk(){document.getElementById("delAsk").classList.remove("show")}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2400)}
+
+// ---- glass calendar
+const KD=["일","월","화","수","목","금","토"];
+function kd(s){const d=new Date(s+"T00:00");return(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+KD[d.getDay()]+")"}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+let cal={field:"date",y:2027,m:3};
+function calValue(){return{date:st.date,start:st.start,end:st.end,until:st.until||st.start}[cal.field]}
+function openCal(field){cal.field=field;const v=new Date(calValue()+"T00:00");cal.y=v.getFullYear();cal.m=v.getMonth();
+  document.getElementById("calTitle").textContent={date:"날짜",start:"시작일",end:"종료일",until:"반복 끝나는 날"}[field];
+  drawCal();document.getElementById("cal").classList.add("show");document.getElementById("calTint").classList.add("show");document.getElementById("calBlur").classList.add("show")}
+function closeCal(){document.getElementById("cal").classList.remove("show");document.getElementById("calTint").classList.remove("show");document.getElementById("calBlur").classList.remove("show")}
+function moveMonth(d){cal.m+=d;if(cal.m<0){cal.m=11;cal.y--}if(cal.m>11){cal.m=0;cal.y++}drawCal()}
+function drawCal(){
+  document.getElementById("calMonth").textContent=cal.y+"년 "+(cal.m+1)+"월";
+  const g=document.getElementById("calGrid");g.innerHTML=KD.map((d,i)=>`<span class="wd ${i===0?"sun":i===6?"sat":""}">${d}</span>`).join("");
+  const first=new Date(cal.y,cal.m,1),lead=first.getDay(),n=new Date(cal.y,cal.m+1,0).getDate();
+  const sel=calValue(),rs=st.tab===1?st.start:null,re=st.tab===1?st.end:null;
+  for(let i=0;i<lead;i++)g.insertAdjacentHTML("beforeend","<span></span>");
+  for(let d=1;d<=n;d++){const v=iso(new Date(cal.y,cal.m,d));const dow=(lead+d-1)%7;
+    const inRange=rs&&re&&rs!==re&&v>=rs&&v<=re&&(cal.field==="start"||cal.field==="end");
+    const cls=["day",v===sel?"sel":"",v===TODAY?"today":"",inRange?"range":"",inRange&&v===rs?"rs":"",inRange&&v===re?"re":"",inRange&&dow===0?"wkS":"",inRange&&dow===6?"wkE":"",dow===0?"sun":dow===6?"sat":""].join(" ");
+    g.insertAdjacentHTML("beforeend",`<button class="${cls}" onclick="pickDay('${v}')"><span>${d}</span></button>`)}
+}
+function pickDay(v){
+  if(cal.field==="date")st.date=v;
+  else if(cal.field==="start"){st.start=v;if(st.end<v)st.end=v}
+  else if(cal.field==="end"){if(v<st.start){st.end=st.start;st.start=v}else st.end=v}
+  else st.until=v;
+  drawCal();syncAll();setTimeout(closeCal,180);
+}
+function calToday(){cal.y=2027;cal.m=3;pickDay(TODAY)}
+
+// ---- digital wheel picker
+const REP=7,IH=56;let tpWhich="start",tpAm=true;
+function buildWheel(el,vals){el.innerHTML="<div></div>"+Array.from({length:REP},()=>vals.map(v=>`<div>${v}</div>`).join("")).join("")+"<div></div>";
+  el.onscroll=()=>{clearTimeout(el._t);mark(el);el._t=setTimeout(()=>recentre(el,vals.length),120)};}
+function idx(el){return Math.round(el.scrollTop/IH)}
+function mark(el){const i=idx(el);[...el.children].forEach((c,k)=>c.classList.toggle("sel",k===i+1))}
+function recentre(el,n){const i=idx(el),v=i%n,mid=Math.floor(REP/2)*n+v;if(Math.abs(i-mid)>n){el.scrollTop=mid*IH;mark(el)}}
+function setWheel(el,n,v){el.scrollTop=(Math.floor(REP/2)*n+v)*IH;mark(el)}
+const HOURS=Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0"));
+const MINS=Array.from({length:60},(_,i)=>String(i).padStart(2,"0"));
+buildWheel(document.getElementById("wh"),HOURS);buildWheel(document.getElementById("wm"),MINS);
+function openTp(which){tpWhich=which;const t=which==="start"?st.time:st.endTime;let[h,m]=t.split(":").map(Number);
+  tpAm=h<12;document.getElementById("tpTitle").textContent=which==="start"?"시작 시간":"끝 시간";
+  document.getElementById("tp").classList.add("show");setAm(tpAm);
+  requestAnimationFrame(()=>{setWheel(document.getElementById("wh"),12,((h%12)||12)-1);setWheel(document.getElementById("wm"),60,m)});}
+function setAm(a){tpAm=a;document.getElementById("am").classList.toggle("on",a);document.getElementById("pm").classList.toggle("on",!a)}
+function closeTp(){document.getElementById("tp").classList.remove("show")}
+function applyTp(){let h12=idx(document.getElementById("wh"))%12+1,m=idx(document.getElementById("wm"))%60;
+  let h=(h12%12)+(tpAm?0:12);const t=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+  if(tpWhich==="start"){st.time=t;if(st.endTime<=t)st.endTime=addHour(t)}else st.endTime=t;closeTp();syncAll();}
+
+paintIcons();
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(mode==='system')applyMode()});
+const themeChips=THEMES.map((t,i)=>`<button data-k="${i}" onclick="setTheme(${i})"><i style="background:linear-gradient(90deg,${t.accent},${t.pair})"></i>${t.name}</button>`).join('');
+document.getElementById('themes').innerHTML=themeChips;document.getElementById('themes2').innerHTML=themeChips;
+setTheme(3);
+drawNotif();
+applyMode();
+requestAnimationFrame(()=>{document.querySelector('#ticons button[data-r=mode]').innerHTML=icon(isDark()?'moon':'sun');topDraw()});
+</script>
+</body>
+</html>
