@@ -9,7 +9,7 @@
   <meta property="og:description" content="전문지식을 바탕으로 업무의 효율을 다루는 사람" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-  <link rel="stylesheet" href="css/style.css?v=20261223h" />
+  <link rel="stylesheet" href="css/style.css?v=20261223i" />
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -206,13 +206,22 @@
             </div>
           </li>
         </ol>
-        <h2 class="section__title reveal">자격증 <small>준비중</small></h2>
-        <ul class="certs">
-          <li class="reveal">전산세무 1급</li>
-          <li class="reveal">컴퓨터활용능력시험 1급<span>2월</span></li>
-          <li class="reveal">OPIC<span>2월</span></li>
-          <li class="reveal">ビジネス日本語<span>3월</span></li>
-        </ul>
+        <h2 class="section__title reveal">자격증</h2>
+        <div class="cert-groups">
+          <h3 class="reveal">보유중</h3>
+          <ul class="certs certs--have">
+            <li class="reveal">JLPT N1</li>
+            <li class="reveal">TOEIC</li>
+            <li class="reveal">전산회계 1급</li>
+          </ul>
+          <h3 class="reveal">준비중</h3>
+          <ul class="certs">
+            <li class="reveal">전산세무 1급</li>
+            <li class="reveal">컴퓨터활용능력시험 1급<span>2월</span></li>
+            <li class="reveal">OPIC<span>2월</span></li>
+            <li class="reveal">ビジネス日本語<span>3월</span></li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -260,12 +269,12 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=20261223h"></script>
+  <script src="js/main.js?v=20261223i"></script>
   <!-- 개발용 컨트롤 패널: 주소 끝에 ?dev 를 붙였을 때만 열려요. 방문자에게는 보이지 않아요 -->
   <script>
     if (new URLSearchParams(location.search).has('dev')) {
       const s = document.createElement('script');
-      s.src = 'js/panel.js?v=20261223h';
+      s.src = 'js/panel.js?v=20261223i';
       document.body.append(s);
     }
   </script>
