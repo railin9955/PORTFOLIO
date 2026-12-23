@@ -106,7 +106,8 @@ if (promo) {
 document.querySelectorAll('.embed').forEach(box => {
   const frame = box.querySelector('iframe');
   const cover = box.querySelector('.embed__cover');
-  const use = (on) => { box.classList.toggle('is-on', on); frame.inert = !on; };
+  // inert는 풀린 직후 휠이 바깥 페이지로 새서 쓰지 않음
+  const use = (on) => { box.classList.toggle('is-on', on); frame.tabIndex = on ? 0 : -1; };
   use(false);
   cover.addEventListener('click', () => { use(true); frame.focus({ preventScroll: true }); });
   box.querySelector('.embed__done').addEventListener('click', () => { use(false); cover.focus({ preventScroll: true }); });
