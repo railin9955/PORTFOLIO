@@ -76,6 +76,31 @@ stages.forEach(s => s.addEventListener('focusin', e => {
   if (e.target.matches(':focus-visible') && Number(s.style.getPropertyValue('--cover')) > .3) s.previousElementSibling.scrollIntoView();
 }));
 
+// ===== 홍보 영상: 절반쯤 보이면 자동재생, 벗어나거나 다음 무대에 덮이면 멈춤 =====
+const promo = document.querySelector('.promo video');
+if (promo) {
+  const soundBtn = document.querySelector('.promo__sound');
+  const setMuted = (muted) => { promo.muted = muted; soundBtn.textContent = muted ? '소리 켜기' : '소리 끄기'; };
+  // 움직임 줄이기 설정이거나 브라우저가 자동재생을 막으면 재생 버튼을 보여 줌
+  const manual = () => { promo.controls = true; soundBtn.hidden = true; };
+  soundBtn.addEventListener('click', () => { setMuted(!promo.muted); promo.play().catch(manual); });
+  if (still.matches) manual();
+  let playing = false;
+  const updatePromo = () => {
+    const r = promo.getBoundingClientRect();
+    const next = promo.closest('.stage').nextElementSibling.getBoundingClientRect().top;  // 다음 무대의 위쪽 끝
+    const seen = Math.min(r.bottom, window.innerHeight, next) - Math.max(r.top, 0);
+    const show = seen > r.height * .4;
+    if (show === playing) return;
+    playing = show;
+    if (!show) promo.pause();
+    else if (!still.matches) promo.play().catch(e => { if (e.name === 'NotAllowedError') manual(); });
+  };
+  window.addEventListener('scroll', updatePromo, { passive: true });
+  window.addEventListener('resize', updatePromo);
+  updatePromo();
+}
+
 // ===== 스크롤하면 요소가 떠오르는 효과 =====
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
