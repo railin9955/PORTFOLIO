@@ -101,6 +101,39 @@ if (promo) {
   updatePromo();
 }
 
+// ===== 페이지 안에서 작동하는 화면 =====
+// 가까이 오면 불러오고, 누르기 전에는 스크롤이 화면 안에 갇히지 않게 덮개를 씌워 둠
+document.querySelectorAll('.embed').forEach(box => {
+  const frame = box.querySelector('iframe');
+  const cover = box.querySelector('.embed__cover');
+  const use = (on) => { box.classList.toggle('is-on', on); frame.inert = !on; };
+  use(false);
+  cover.addEventListener('click', () => { use(true); frame.focus({ preventScroll: true }); });
+  box.querySelector('.embed__done').addEventListener('click', () => { use(false); cover.focus({ preventScroll: true }); });
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    frame.src = frame.dataset.src;
+  }, { rootMargin: '100% 0px' }).observe(box);
+  // 화면 밖으로 나가면 다시 덮개를 씌움
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) use(false); }).observe(box);
+  // 안쪽 페이지가 자기 메뉴 위치를 맞출 때 포트폴리오까지 함께 움직이지 않게 함
+  frame.addEventListener('load', () => {
+    try {
+      // 안쪽 페이지의 메뉴가 휴대폰 너비를 넘어 화면이 옆으로 밀리는 것을 막음
+      const fix = frame.contentDocument.createElement('style');
+      fix.textContent = 'html { overflow-x: clip; } .site-header .header-inner > * { min-width: 0; max-width: 100%; }';
+      frame.contentDocument.head.append(fix);
+      const proto = frame.contentWindow.Element.prototype, original = proto.scrollIntoView;
+      proto.scrollIntoView = function (...args) {
+        const y = window.scrollY;
+        original.apply(this, args);
+        window.scrollTo({ top: y, behavior: 'instant' });
+      };
+    } catch { /* 다른 주소에서 불러온 화면은 건드리지 않음 */ }
+  });
+});
+
 // ===== 스크롤하면 요소가 떠오르는 효과 =====
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
