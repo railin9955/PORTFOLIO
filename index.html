@@ -8,23 +8,26 @@
   <meta property="og:title" content="김나연 | Portfolio" />
   <meta property="og:description" content="전문지식을 바탕으로 업무의 효율을 다루는 사람" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-  <link rel="stylesheet" href="css/style.css?v=20261223" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261223r" />
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
+  <!-- 화살표 아이콘: Lucide (ISC License) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol></svg>
 
   <!-- ===== HEADER ===== -->
   <header class="header" id="header">
     <div class="header__inner">
       <a href="#top" class="logo">KNY_PORTFOLIO<span>.</span></a>
       <nav class="nav" id="nav">
-        <a href="#about">About</a>
         <a href="#work">Work</a>
+        <a href="#about">About</a>
         <a href="#career">Career</a>
         <a href="#skills">Skills</a>
         <a href="#contact">Contact</a>
       </nav>
-      <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기"><span></span><span></span></button>
+      <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
     </div>
   </header>
 
@@ -46,127 +49,100 @@
         </h1>
         <p class="hero__sub">사람과의 소통, 한국어 · 日本語 · English 그리고 정확한 숫자.<br />AI와 함께 업무의 반복을 줄이는 일을 합니다.</p>
       </div>
-      <a href="#about" class="scroll-down" aria-label="아래로 스크롤">
-        <span>SCROLL</span><i></i>
-      </a>
+      <!-- 프로젝트 바로가기: 누르면 해당 프로젝트로 이동해요 -->
+      <nav class="index" aria-label="프로젝트 바로가기">
+        <a href="#p-planner"><b>오프라인 스터디 플래너</b><span>Android App</span></a>
+        <a href="#p-cocopo"><b>코코포 대본 패널</b><span>Chrome Extension</span></a>
+        <a href="#p-vibe"><b>바이브 코딩 · 업무 자동화</b><span>Automation</span></a>
+        <a href="#p-tax"><b>연말정산 실무 인턴</b><span>Accounting · Tax</span></a>
+      </nav>
+    </section>
+
+    <!-- ===== WORK: 프로젝트를 한 화면에 하나씩 =====
+         순서를 바꾸려면 <span class="anchor">와 <article>을 한 묶음으로 옮기세요 -->
+    <section class="work" id="work" aria-label="주요 프로젝트">
+
+      <span class="anchor" id="p-planner"></span>
+      <article class="stage stage--planner">
+        <div class="stage__in">
+          <div class="stage__text">
+            <p class="tag reveal">Android App · Offline</p>
+            <h2 class="reveal">오프라인 스터디 플래너</h2>
+            <p class="desc reveal">인터넷 없이 내 휴대폰 안에서만 돌아가는 공부 플래너 어플을 AI와 함께 기획부터 빌드·배포까지 직접 만들었습니다. 할 일·일정·월간/주간 보기, 투명한 유리 디자인과 테마, 공부 모드(타이머·일시정지)를 담았습니다.</p>
+            <div class="actions reveal">
+              <a class="btn btn--fill" href="planner/" target="_blank" rel="noopener">데모 체험하기 <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+              <a class="btn" href="assets/planner/promo.mp4" target="_blank" rel="noopener">홍보 영상 보기 (40초) <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+            </div>
+          </div>
+          <div class="phones" data-fan>
+            <img class="phone phone--l" src="assets/planner/screen-month.jpg" width="640" height="1314" alt="플래너 월간 화면" />
+            <img class="phone phone--r" src="assets/planner/screen-study.jpg" width="640" height="1314" alt="플래너 공부 모드 화면" />
+            <img class="phone phone--c" src="assets/planner/screen-day.jpg" width="640" height="1314" alt="플래너 일간 화면" />
+          </div>
+        </div>
+      </article>
+
+      <span class="anchor" id="p-cocopo"></span>
+      <article class="stage stage--cocopo">
+        <div class="stage__in">
+          <div class="panel-shot reveal"><img src="assets/cocopo/panel.jpg" width="383" height="639" loading="lazy" alt="코코포 대본 패널의 진행 화면" /></div>
+          <div class="stage__text">
+            <p class="tag reveal">Chrome Extension · TRPG</p>
+            <h2 class="reveal">코코포 대본 패널</h2>
+            <p class="desc reveal">온라인 TRPG 세션 툴 코코포리아(ccfolia)에서 대본을 한 줄씩, 캐릭터별로 바로 출력해 주는 크롬 확장 프로그램을 AI와 함께 만들었습니다. 노션 복사·붙여넣기와 화자 전환을 없애고, 판정 분기와 주사위 연동, 막·장면 목차, 문서 파일·노션 불러오기, 라이트 모드를 담았습니다.</p>
+            <div class="actions reveal">
+              <a class="btn btn--fill" href="https://railin9955.github.io/cocopo-script-guide/" target="_blank" rel="noopener">사용 설명서 보기 <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <span class="anchor" id="p-vibe"></span>
+      <article class="stage stage--vibe">
+        <div class="stage__in">
+          <div class="stage__text">
+            <p class="tag reveal">Vibe Coding · Automation</p>
+            <h2 class="reveal">바이브 코딩 · 업무 자동화</h2>
+            <p class="desc reveal">AI와 함께 기획부터 배포까지 직접 만든 웹페이지로 반복 업무를 줄이고 있습니다.</p>
+          </div>
+          <div class="rows">
+            <a class="reveal" href="https://railin9955.github.io/SSAFY_DAILY_ISSUES/" target="_blank" rel="noopener"><span>IT 데일리 · SSAFY PT면접 대비</span><svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+            <a class="reveal" href="https://railin9955.github.io/2026_Year-end_Tax_Settelment/" target="_blank" rel="noopener"><span>출결 관리</span><svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+          </div>
+        </div>
+      </article>
+
+      <span class="anchor" id="p-tax"></span>
+      <article class="stage stage--tax">
+        <div class="stage__in">
+          <div class="stage__text">
+            <p class="tag reveal">Accounting · Tax</p>
+            <h2 class="reveal">연말정산 실무 인턴</h2>
+            <p class="desc reveal">공제 서류 검토, 데이터 입력·검증, 문의 응대까지 시즌별 정산 업무 전 과정을 수행했습니다.</p>
+          </div>
+          <dl class="figures">
+            <div class="reveal"><dt>정산 실무 시작 연도</dt><dd>2020<small>~</small></dd></div>
+            <div class="reveal"><dt>연말정산 실무 경험</dt><dd>4<small>SEASONAL</small></dd></div>
+          </dl>
+        </div>
+      </article>
     </section>
 
     <!-- ===== ABOUT ===== -->
     <section class="section about" id="about">
-      <div class="container">
-        <p class="section__label reveal">ABOUT</p>
-        <h2 class="about__statement reveal">
-          일본지역학을 전공하고 연말정산 실무를 경험하며,<br />
-          <strong>유연한 커뮤니케이션</strong>과 <strong>숫자의 정확성</strong>을<br />
-          함께 다루는 법을 배웠습니다.
-        </h2>
-        <div class="stats">
-          <div class="stat reveal">
-            <span class="stat__num" data-count="3">0</span><span class="stat__unit">개 언어</span>
-            <p>한국어 · 일본어 · 영어</p>
-          </div>
-          <div class="stat reveal">
-            <span class="stat__num" data-count="1">0</span><span class="stat__unit">급</span>
-            <p>JLPT N1</p>
-          </div>
-          <div class="stat reveal">
-            <span class="stat__num" data-count="4">0</span><span class="stat__unit">SEASONAL</span>
-            <p>연말정산 실무 경험</p>
-          </div>
-          <div class="stat reveal">
-            <span class="stat__num" data-count="2020">0</span><span class="stat__unit">~</span>
-            <p>정산 실무 시작 연도</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== WORK ===== -->
-    <section class="section work" id="work">
-      <div class="container">
-        <div class="section__head">
-          <p class="section__label reveal">WORK</p>
-          <h2 class="section__title reveal">주요 프로젝트</h2>
-        </div>
-        <div class="cards">
-          <article class="card reveal">
-            <div class="card__thumb thumb--a"><span>01</span></div>
-            <div class="card__body">
-              <p class="card__tag">Accounting · Tax</p>
-              <h3>연말정산 실무 인턴</h3>
-              <p>공제 서류 검토, 데이터 입력·검증, 문의 응대까지 시즌별 정산 업무 전 과정을 수행했습니다.</p>
-            </div>
-          </article>
-          <article class="card reveal">
-            <div class="card__thumb thumb--b"><span>02</span></div>
-            <div class="card__body">
-              <p class="card__tag">Vibe Coding · Automation</p>
-              <h3>바이브 코딩 · 업무 자동화</h3>
-              <p>AI와 함께 기획부터 배포까지 직접 만든 웹페이지로 반복 업무를 줄이고 있습니다.</p>
-              <div class="card__links">
-                <a href="https://railin9955.github.io/SSAFY_DAILY_ISSUES/" target="_blank" rel="noopener">
-                  <span>IT 데일리 · SSAFY PT면접 대비</span><i>↗</i>
-                </a>
-                <a href="https://railin9955.github.io/2026_Year-end_Tax_Settelment/" target="_blank" rel="noopener">
-                  <span>출결 관리</span><i>↗</i>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article class="card reveal">
-            <div class="card__thumb thumb--video">
-              <video src="assets/planner/loop.mp4" poster="assets/planner/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
-              <span>03</span>
-            </div>
-            <div class="card__body">
-              <p class="card__tag">Android App · Offline</p>
-              <h3>오프라인 스터디 플래너</h3>
-              <p>인터넷 없이 내 휴대폰 안에서만 돌아가는 공부 플래너 어플을 AI와 함께 기획부터 빌드·배포까지 직접 만들었습니다. 할 일·일정·월간/주간 보기, 투명한 유리 디자인과 테마, 공부 모드(타이머·일시정지)를 담았습니다.</p>
-              <div class="card__links">
-                <a href="planner/" target="_blank" rel="noopener">
-                  <span>데모 체험하기 · 앱과 똑같이 눌러 보기</span><i>↗</i>
-                </a>
-                <a href="assets/planner/promo.mp4" target="_blank" rel="noopener">
-                  <span>홍보 영상 보기 (40초)</span><i>↗</i>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article class="card reveal">
-            <div class="card__thumb thumb--video thumb--shot">
-              <img src="assets/cocopo/thumb.jpg" alt="" loading="lazy" />
-              <span>04</span>
-            </div>
-            <div class="card__body">
-              <p class="card__tag">Chrome Extension · TRPG</p>
-              <h3>코코포 대본 패널</h3>
-              <p>온라인 TRPG 세션 툴 코코포리아(ccfolia)에서 대본을 한 줄씩, 캐릭터별로 바로 출력해 주는 크롬 확장 프로그램을 AI와 함께 만들었습니다. 노션 복사·붙여넣기와 화자 전환을 없애고, 판정 분기와 주사위 연동, 막·장면 목차, 문서 파일·노션 불러오기, 라이트 모드를 담았습니다.</p>
-              <div class="card__links">
-                <a href="https://railin9955.github.io/cocopo-script-guide/" target="_blank" rel="noopener">
-                  <span>사용 설명서 보기</span><i>↗</i>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article class="card reveal">
-            <div class="card__thumb thumb--c"><span>05</span></div>
-            <div class="card__body">
-              <p class="card__tag">준비중: What I'm trying to get</p>
-              <h3>자격증</h3>
-              <p>전산세무 1급, 컴퓨터활용능력시험 1급(2월), OPIC(2월), ビジネス日本語(3월)</p>
-            </div>
-          </article>
-        </div>
+      <div class="container about__grid">
+        <h2 class="about__statement reveal">일본지역학을 전공하고 연말정산 실무를 경험하며, <strong>유연한 커뮤니케이션</strong>과 <strong>숫자의 정확성</strong>을 함께 다루는 법을 배웠습니다.</h2>
+        <dl class="figures figures--about">
+          <div class="reveal"><dt>한국어 · 일본어 · 영어</dt><dd>3<small>개 언어</small></dd></div>
+          <div class="reveal"><dt>JLPT N1</dt><dd>1<small>급</small></dd></div>
+        </dl>
       </div>
     </section>
 
     <!-- ===== CAREER ===== -->
     <section class="section career" id="career">
-      <div class="container">
-        <div class="section__head">
-          <p class="section__label reveal">CAREER</p>
-          <h2 class="section__title reveal">걸어온 길</h2>
-        </div>
+      <div class="container split">
+        <h2 class="section__title reveal">걸어온 길</h2>
         <ol class="timeline">
           <li class="reveal">
             <span class="timeline__date">2025 — 2026</span>
@@ -197,13 +173,19 @@
             </div>
           </li>
         </ol>
+        <h2 class="section__title reveal">자격증 <small>준비중</small></h2>
+        <ul class="certs">
+          <li class="reveal">전산세무 1급</li>
+          <li class="reveal">컴퓨터활용능력시험 1급<span>2월</span></li>
+          <li class="reveal">OPIC<span>2월</span></li>
+          <li class="reveal">ビジネス日本語<span>3월</span></li>
+        </ul>
       </div>
     </section>
 
     <!-- ===== SKILLS (marquee) ===== -->
     <section class="section skills" id="skills">
       <div class="container">
-        <p class="section__label reveal">SKILLS</p>
         <h2 class="section__title reveal">할 수 있는 것들</h2>
       </div>
       <div class="marquee" aria-hidden="true">
@@ -216,8 +198,8 @@
         <ul class="skill-list">
           <li class="reveal"><h3>Language</h3><p>일본어(JLPT N1), 번역, 영어(TOEIC)</p></li>
           <li class="reveal"><h3>Finance</h3><p>연말정산, 증빙 검토, 세법 상담</p></li>
-          <li class="reveal"><h3>Tools</h3><p>Excel, PowerPoint, Word, 더존, YETA </p></li>
-          <li class="reveal"><h3>AI</h3><p>Claude, Google Gemini, 바이브 코딩 </p></li>
+          <li class="reveal"><h3>Tools</h3><p>Excel, PowerPoint, Word, 더존, YETA</p></li>
+          <li class="reveal"><h3>AI</h3><p>Claude, Google Gemini, 바이브 코딩</p></li>
         </ul>
       </div>
     </section>
@@ -225,13 +207,14 @@
     <!-- ===== CONTACT ===== -->
     <section class="contact" id="contact">
       <div class="container">
-        <p class="section__label reveal">CONTACT</p>
-        <h2 class="contact__title reveal">함께 일할 준비가<br />되어 있습니다.</h2>
-        <a class="contact__mail reveal" href="mailto:railin9595@gmail.com">railin9595@gmail.com <span>→</span></a>
+        <h2 class="contact__title reveal">함께 일할 준비가 되어 있습니다.</h2>
+        <a class="contact__mail reveal" href="mailto:railin9595@gmail.com">railin9595@gmail.com <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
         <div class="contact__links reveal">
-          <a href="https://github.com/your-id" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/railin9955" target="_blank" rel="noopener">GitHub</a>
+          <!-- 주소와 파일이 준비되면 주석을 풀어 주세요
           <a href="https://www.linkedin.com/in/your-id" target="_blank" rel="noopener">LinkedIn</a>
           <a href="assets/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+          -->
         </div>
       </div>
     </section>
@@ -244,6 +227,14 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=20261223"></script>
+  <script src="js/main.js?v=20261223r"></script>
+  <!-- 개발용 컨트롤 패널: 주소 끝에 ?dev 를 붙였을 때만 열려요. 방문자에게는 보이지 않아요 -->
+  <script>
+    if (new URLSearchParams(location.search).has('dev')) {
+      const s = document.createElement('script');
+      s.src = 'js/panel.js?v=20261223r';
+      document.body.append(s);
+    }
+  </script>
 </body>
 </html>

@@ -1,8 +1,9 @@
-// ===== 헤더: 항상 상단 고정, 첫 화면을 지나면 흰 배경이 생김 =====
+// ===== 헤더: 항상 상단 고정, 첫 화면 글자가 닿기 직전에 흰 배경이 생김 =====
 const header = document.getElementById('header');
-window.addEventListener('scroll', () => {
-  header.classList.toggle('is-scrolled', window.scrollY > window.innerHeight * 0.85);
-}, { passive: true });
+const heroContent = document.querySelector('.hero__content');
+const updateHeader = () => header.classList.toggle('is-scrolled', heroContent.getBoundingClientRect().top < header.offsetHeight);
+window.addEventListener('scroll', updateHeader, { passive: true });
+updateHeader();
 
 // ===== 히어로 영상: 스크롤에 따라 흐려짐 + 화면 밖이면 재생 멈춤(배터리 절약) =====
 const hero = document.querySelector('.hero');
@@ -31,44 +32,64 @@ document.querySelector('.marquee')?.style.setProperty('--glow-dur', `${skillCoun
 
 // ===== 모바일 메뉴 =====
 const menuBtn = document.getElementById('menuBtn');
-menuBtn.addEventListener('click', () => document.body.classList.toggle('menu-open'));
-document.querySelectorAll('.nav a').forEach(a =>
-  a.addEventListener('click', () => document.body.classList.remove('menu-open'))
-);
+function setMenu(open) {
+  document.body.classList.toggle('menu-open', open);
+  menuBtn.setAttribute('aria-expanded', open);
+  menuBtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+}
+menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+// ===== 프로젝트 무대: 화면에 붙어 있다가 다음 무대에 덮이면 살짝 작아짐 =====
+const stages = [...document.querySelectorAll('.stage')];
+const fan = document.querySelector('[data-fan]');
+const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// 화면보다 긴 무대는 끝까지 읽은 뒤에 붙도록 위치를 계산
+function measureStages() {
+  stages.forEach(s => s.style.setProperty('--top', `${Math.min(0, window.innerHeight - s.offsetHeight)}px`));
+  updateStages();
+}
+let stageTick = 0;
+function updateStages() {
+  stageTick = 0;
+  const vh = window.innerHeight;
+  const tops = stages.map(s => s.getBoundingClientRect().top);
+  stages.forEach((s, i) => {
+    const next = tops[i + 1];
+    const cover = next === undefined ? 0 : Math.min(Math.max(1 - next / vh, 0), 1);
+    s.style.setProperty('--cover', cover.toFixed(3));
+  });
+  // 휴대폰 세 대가 무대에 들어오면서 부채처럼 펼쳐짐
+  if (fan) {
+    const p = still.matches ? 1 : Math.min(Math.max((vh - fan.getBoundingClientRect().top) / (vh * .75), 0), 1);
+    fan.style.setProperty('--fan', (1 - Math.pow(1 - p, 3)).toFixed(3));
+  }
+}
+window.addEventListener('scroll', () => { stageTick ||= requestAnimationFrame(updateStages); }, { passive: true });
+new ResizeObserver(measureStages).observe(document.querySelector('.work'));
+window.addEventListener('resize', measureStages);
+
+// 키보드로 이동할 때 덮여 있는 무대의 버튼이 가려지지 않게 함
+stages.forEach(s => s.addEventListener('focusin', e => {
+  if (e.target.matches(':focus-visible') && Number(s.style.getPropertyValue('--cover')) > .3) s.previousElementSibling.scrollIntoView();
+}));
 
 // ===== 스크롤하면 요소가 떠오르는 효과 =====
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (!entry.isIntersecting) return;
-    const el = entry.target;
-    // 같은 줄에 있는 카드는 조금씩 시간차를 둠
-    const siblings = [...el.parentElement.children].filter(c => c.classList.contains('reveal'));
-    el.style.transitionDelay = `${Math.min(siblings.indexOf(el), 4) * 0.1}s`;
-    el.classList.add('is-visible');
-    revealObserver.unobserve(el);
+    entry.target.classList.add('is-visible');
+    revealObserver.unobserve(entry.target);
   });
-}, { threshold: 0.15 });
-document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-// ===== 숫자 카운트업 =====
-const countObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    const el = entry.target;
-    const target = Number(el.dataset.count);
-    const duration = 1600;
-    const start = performance.now();
-    const tick = (now) => {
-      const p = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(target * eased);
-      if (p < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-    countObserver.unobserve(el);
-  });
-}, { threshold: 0.5 });
-document.querySelectorAll('[data-count]').forEach(el => countObserver.observe(el));
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => {
+  // 같은 묶음 안에서는 조금씩 시간차를 둠
+  const siblings = [...el.parentElement.children].filter(c => c.classList.contains('reveal'));
+  el.style.setProperty('--n', Math.min(siblings.indexOf(el), 4));
+  revealObserver.observe(el);
+});
 
 // ===== 현재 보고 있는 섹션 메뉴에 밑줄 =====
 const navLinks = document.querySelectorAll('.nav a');
@@ -78,4 +99,4 @@ const sectionObserver = new IntersectionObserver((entries) => {
     navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === `#${entry.target.id}`));
   });
 }, { rootMargin: '-45% 0px -50% 0px' });
-document.querySelectorAll('section[id]').forEach(s => sectionObserver.observe(s));
+document.querySelectorAll('main > section[id]').forEach(s => sectionObserver.observe(s));

@@ -16,10 +16,14 @@ portfolio/
 
 1. `index.html`에서 `홍길동`, `HGD`, `hello@example.com`, `your-id`를 본인 정보로 바꿉니다.
 2. `20XX` 로 된 날짜, 프로젝트 03 설명, 회사명을 채웁니다.
-3. 숫자 카드는 `data-count="6"` 처럼 숫자만 바꾸면 카운트업 애니메이션이 따라옵니다.
+3. 큰 숫자(2020, 4, 3, 1)는 `index.html`의 `<dl class="figures">` 안에서 바로 고칩니다.
 4. 포인트 색은 `css/style.css` 맨 위 `--accent` 값 하나만 바꾸면 전체에 적용됩니다.
-5. 프로젝트 썸네일에 사진을 쓰려면 `assets/`에 이미지를 넣고 `style.css`의 `.thumb--a` 등을 주석 예시처럼 바꾸세요.
-6. 이력서 PDF는 `assets/resume.pdf` 이름으로 넣으면 Contact의 버튼과 연결됩니다.
+5. 프로젝트 화면 이미지는 `assets/planner/screen-*.jpg`, `assets/cocopo/panel.jpg`를 같은 이름으로 덮어쓰면 바뀝니다.
+6. 이력서 PDF를 `assets/resume.pdf` 이름으로 넣고, `index.html` Contact의 주석을 풀면 버튼이 나타납니다.
+
+## 개발용 컨트롤 패널
+
+주소 끝에 `?dev`를 붙이면(`index.html?dev`) 크기, 색, 간격, 움직임을 슬라이더로 바로 바꿔 볼 수 있어요. 방문자에게는 보이지 않고, 바꾼 값은 내 브라우저에만 저장됩니다. 사이트에 적용하려면 **CSS 복사**를 누르고 `css/style.css` 맨 위 `:root`의 값과 바꿔 주세요.
 
 ## 첫 화면 배경 영상 바꾸기
 
@@ -29,7 +33,7 @@ portfolio/
   - 권장: 1280×720 또는 1920×1080, 10~20초, **10MB 이하** (GitHub는 100MB가 넘는 파일을 올릴 수 없고, 크면 로딩이 느려져요)
   - 소리는 재생되지 않습니다. 브라우저가 소리 없는 영상만 자동재생을 허용하기 때문이에요.
 - `assets/hero-poster.jpg`는 영상이 뜨기 전에 잠깐 보이는 정지 화면입니다. 영상을 바꾸면 그 영상의 한 장면으로 바꿔 주세요.
-- 글자가 잘 안 보이면 `css/style.css`의 `.hero__overlay` 색을 더 진하게(rgba 마지막 숫자를 크게) 하세요.
+- 글자가 잘 안 보이면 `css/style.css`의 `--hero-dim` 값을 크게 하세요.
 
 ## GitHub Pages로 배포하기
 
