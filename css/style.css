@@ -361,7 +361,8 @@ a:hover > .arrow { transform: translate(3px, -3px); }
   display: inline-flex; align-items: center; gap: 12px; margin-top: 48px; max-width: 100%;
   font-size: clamp(20px, 3vw, 36px); font-weight: 700; border-bottom: 2px solid currentColor; padding-bottom: 6px;
 }
-.contact__links { display: flex; gap: 14px; margin-top: 40px; flex-wrap: wrap; }
+.contact__copied { min-height: 1.6em; margin-top: 12px; font-weight: 700; }
+.contact__links { display: flex; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
 .contact__links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1.5px solid currentColor; border-radius: 999px; font-weight: 700; transition: background .3s, color .3s; }
 .contact__links a:hover { background: #fff; border-color: #fff; color: var(--blue-800); }
 

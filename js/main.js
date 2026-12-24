@@ -159,3 +159,18 @@ const sectionObserver = new IntersectionObserver((entries) => {
   });
 }, { rootMargin: '-45% 0px -50% 0px' });
 document.querySelectorAll('main > section[id]').forEach(s => sectionObserver.observe(s));
+
+// ===== 이메일을 누르면 주소 복사 (복사가 막힌 브라우저에서는 메일 앱이 열림) =====
+document.querySelectorAll('[data-copy]').forEach(link => {
+  const status = document.querySelector('.contact__copied');
+  let timer;
+  link.addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(link.dataset.copy);
+      status.textContent = '이메일 주소를 복사했습니다.';
+      clearTimeout(timer);
+      timer = setTimeout(() => { status.textContent = ''; }, 3000);
+    } catch { location.href = link.href; }
+  });
+});
