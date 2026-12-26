@@ -101,8 +101,9 @@
   const BASE = Object.fromEntries(PARAMS.map(p => [p[0], read(p)]));
   const BUILTIN = {
     '기본': {},
+    '이전 값': { '--hero-dim': .3, '--hero-zoom': 1.2, '--stage-shrink': .16, '--stage-dim': .7, '--phone-w': 290, '--fan-angle': 16, '--fan-gap': 72, '--c-contact': 8, '--reveal-y': 80, '--reveal-dur': .9, '--marquee-dur': 23 },
     '차분하게': { '--hero-dim': .45, '--hero-zoom': 1, '--stage-shrink': 0, '--stage-dim': .2, '--fan-angle': 0, '--fan-gap': 88, '--phone-w': 240, '--reveal-y': 12, '--reveal-dur': .6, '--marquee-dur': 50, '--c-vibe': 9, '--c-contact': 9 },
-    '역동적으로': { '--hero-title': 112, '--hero-zoom': 1.2, '--stage-title': 92, '--stage-shrink': .16, '--stage-dim': .7, '--fan-angle': 16, '--fan-gap': 72, '--reveal-y': 80, '--marquee-dur': 18, '--glow-gap': 1, '--c-planner': 3 },
+    '역동적으로': { '--hero-dim': .3, '--phone-w': 290, '--reveal-dur': .9, '--c-contact': 8, '--hero-title': 112, '--hero-zoom': 1.2, '--stage-title': 92, '--stage-shrink': .16, '--stage-dim': .7, '--fan-angle': 16, '--fan-gap': 72, '--reveal-y': 80, '--marquee-dur': 18, '--glow-gap': 1, '--c-planner': 3 },
   };
   // 저장소를 못 쓰는 환경에서도 패널은 동작함
   const KEY = themed ? `portfolio-panel:${location.pathname}` : 'portfolio-panel';

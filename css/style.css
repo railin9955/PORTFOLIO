@@ -30,17 +30,17 @@
   /* 첫 화면 */
   --hero-h: 100;            /* 높이 (화면 %) */
   --hero-title: 112;         /* 제목 최대 크기 px */
-  --hero-dim: .3;           /* 영상 어둡기 */
-  --hero-zoom: 1.2;        /* 등장할 때 확대 */
+  --hero-dim: .45;           /* 영상 어둡기 */
+  --hero-zoom: 1;        /* 등장할 때 확대 */
   /* 프로젝트 무대 */
   --stage-h: 100;           /* 무대 높이 (화면 %) */
   --stage-title: 92;        /* 프로젝트 제목 최대 크기 px */
-  --stage-shrink: .16;      /* 다음 무대에 덮일 때 줄어드는 정도 */
-  --stage-dim: .7;          /* 덮일 때 흐려지는 정도 */
+  --stage-shrink: 0;      /* 다음 무대에 덮일 때 줄어드는 정도 */
+  --stage-dim: .2;          /* 덮일 때 흐려지는 정도 */
   /* 휴대폰·패널 화면 */
-  --phone-w: 290;           /* 휴대폰 너비 px */
-  --fan-angle: 16;           /* 펼침 각도 */
-  --fan-gap: 72;            /* 펼침 간격 (휴대폰 너비 %) */
+  --phone-w: 240;           /* 휴대폰 너비 px */
+  --fan-angle: 0;           /* 펼침 각도 */
+  --fan-gap: 88;            /* 펼침 간격 (휴대폰 너비 %) */
   --panel-w: 400;           /* 코코포 패널 너비 px */
   /* 홍보 영상 */
   --promo-w: 1240;          /* 최대 너비 px */
@@ -71,11 +71,11 @@
   --tracking: -.03;         /* 제목 자간 em */
   --round: 20;              /* 모서리 둥글기 px */
   /* 움직임 */
-  --reveal-y: 80;
-  --reveal-dur: .9;
+  --reveal-y: 12;
+  --reveal-dur: .6;
   --reveal-step: .08;
   /* Skills 흐르는 글자 */
-  --marquee-dur: 23;
+  --marquee-dur: 50;
   --marquee-size: 88;
   --glow-gap: 4.2;            /* 다음 글자가 빛나기까지 초 */
 
@@ -84,7 +84,7 @@
   --c-replay: var(--blue-100);
   --c-vibe: var(--blue-900);
   --c-tax: var(--blue-100);
-  --c-contact: var(--blue-800);
+  --c-contact: var(--blue-900);
   /* 위 배경 위의 글자색 */
   --on-planner: #fff;
   --on-replay: var(--text);
