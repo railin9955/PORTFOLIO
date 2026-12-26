@@ -9,7 +9,7 @@
   <meta property="og:description" content="전문지식을 바탕으로 업무의 효율을 다루는 사람" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-  <link rel="stylesheet" href="css/style.css?v=20261226a" />
+  <link rel="stylesheet" href="css/style.css?v=20261226b" />
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -53,6 +53,7 @@
       <nav class="index" aria-label="프로젝트 바로가기">
         <a href="#p-planner"><b>DROP 스터디 플래너</b><span>Android App</span></a>
         <a href="#p-cocopo"><b>코코포 대본 패널</b><span>Chrome Extension</span></a>
+        <a href="#p-replay"><b>로그 리플북 편집기</b><span>Web Editor</span></a>
         <a href="#p-vibe"><b>바이브 코딩 · 업무 자동화</b><span>Automation</span></a>
         <a href="#p-tax"><b>연말정산 실무 인턴</b><span>Accounting · Tax</span></a>
       </nav>
@@ -78,10 +79,24 @@
               <a class="btn btn--fill" href="planner/" target="_blank" rel="noopener">데모 체험하기 <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
             </div>
           </div>
-          <div class="phones" data-fan>
+          <div class="phones noted" data-fan>
             <img class="phone phone--l" src="assets/planner/screen-month.jpg" width="640" height="1314" alt="플래너 월간 화면" />
             <img class="phone phone--r" src="assets/planner/screen-study.jpg" width="640" height="1314" alt="플래너 공부 모드 화면" />
             <img class="phone phone--c" src="assets/planner/screen-day.jpg" width="640" height="1314" alt="플래너 일간 화면" />
+            <!-- 업데이트 노트: 새 소식은 <li> 하나를 복사해 맨 위에 넣으세요 -->
+            <section class="notes" aria-label="DROP 업데이트 노트">
+              <div class="notes__card" tabindex="0">
+                <h3>업데이트 노트</h3>
+                <ol>
+                  <li><p><b>v1.1.0</b> <time datetime="2026-12-25">2026.12.25</time></p><h4>DROP이라는 이름과 여는 화면</h4><ul><li>앱 이름과 아이콘을 DROP으로 바꿨습니다.</li><li>물방울이 모여 체크로 바뀌는 여는 화면을 넣었습니다. 누르면 건너뜁니다.</li></ul></li>
+                  <li><p><time datetime="2026-12-22">2026.12.22</time></p><h4>공부 시간 일시정지</h4><ul><li>공부 모드의 타이머를 멈췄다가 이어서 잴 수 있습니다. 멈추기 전 시간도 저장됩니다.</li></ul></li>
+                  <li><p><time datetime="2026-12-20">2026.12.20</time></p><h4>화면 정리</h4><ul><li>위쪽 설정 줄에 라이트·다크 전환 버튼을 넣었습니다.</li><li>월간 보기에서 오늘 날짜가 더 잘 보입니다.</li></ul></li>
+                  <li><p><time datetime="2026-12-19">2026.12.19</time></p><h4>유리 디자인과 공부 모드</h4><ul><li>투명한 유리 디자인, 다크 모드, 공부 모드를 추가했습니다.</li><li>글씨체 6종과 과목별 색, 테마 색을 직접 고를 수 있습니다.</li><li>알림창에 오늘 할 일을 고정하고 바로 체크할 수 있습니다.</li></ul></li>
+                  <li><p><b>v1.0.0</b> <time datetime="2026-12-19">2026.12.19</time></p><h4>첫 버전</h4><ul><li>월간·주간·일간 보기, 시간표, 타이머, 홈 화면 위젯을 담았습니다.</li></ul></li>
+                </ol>
+              </div>
+            </section>
+            <button type="button" class="notes-btn" aria-expanded="false">업데이트 노트</button>
           </div>
           <!-- 홍보 영상: 화면에 보일 때만 소리 없이 자동재생돼요 -->
           <div class="promo reveal">
@@ -94,7 +109,27 @@
       <span class="anchor" id="p-cocopo"></span>
       <article class="stage stage--cocopo">
         <div class="stage__in">
-          <div class="panel-shot reveal"><img src="assets/cocopo/panel.jpg" width="383" height="639" loading="lazy" alt="코코포 대본 패널의 진행 화면" /></div>
+          <div class="panel-shot noted reveal">
+            <div class="panel-shot__img">
+              <img src="assets/cocopo/panel.jpg" width="383" height="639" loading="lazy" alt="코코포 대본 패널의 진행 화면" />
+              <!-- 업데이트 노트: 새 소식은 <li> 하나를 복사해 맨 위에 넣으세요 -->
+              <section class="notes" aria-label="코코포 대본 패널 업데이트 노트">
+                <div class="notes__card" tabindex="0">
+                  <h3>업데이트 노트</h3>
+                  <ol>
+                    <li><p><b>v0.17</b> <time datetime="2026-12-24">2026.12.24</time></p><h4>목차 넣기와 글 입력 칸</h4><ul><li>막과 장면 제목을 버튼으로 넣고 고칠 수 있습니다.</li><li>준비 화면에서 바로 새 줄을 쓸 수 있습니다.</li></ul></li>
+                    <li><p><b>v0.16</b> <time datetime="2026-12-23">2026.12.23</time></p><h4>판정 결과별 지문</h4><ul><li>한 줄을 여러 판정 결과에 넣을 수 있습니다.</li></ul></li>
+                    <li><p><b>v0.15</b> <time datetime="2026-12-23">2026.12.23</time></p><h4>버튼으로 분기 넣기</h4><ul><li>표기를 적지 않아도 판정 분기를 만들 수 있습니다.</li></ul></li>
+                    <li><p><b>v0.14</b> <time datetime="2026-12-23">2026.12.23</time></p><h4>막·장면 목차와 판정 분기</h4><ul><li>목차로 장면을 옮겨 다니고, 판정에서 고른 갈래만 출력합니다.</li></ul></li>
+                    <li><p><b>v0.13</b> <time datetime="2026-12-20">2026.12.20</time></p><h4>라이트 모드</h4><ul><li>대본 패널과 코코포 화면을 함께 밝게 바꿀 수 있습니다.</li></ul></li>
+                    <li><p><b>v0.12</b> <time datetime="2026-12-20">2026.12.20</time></p><h4>이어 보기와 북마크</h4><ul><li>마지막으로 보던 줄과 진행 위치를 기억합니다.</li></ul></li>
+                  </ol>
+                  <a href="https://railin9955.github.io/cocopo-script-guide/#updates" target="_blank" rel="noopener">이전 버전까지 모두 보기 <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                </div>
+              </section>
+            </div>
+            <button type="button" class="notes-btn" aria-expanded="false">업데이트 노트</button>
+          </div>
           <div class="stage__text">
             <p class="tag reveal">Chrome Extension · 취미생활</p>
             <h2 class="reveal">일상 불편 해결: 코코포리아 대본 패널</h2>
@@ -106,6 +141,41 @@
             <div class="actions reveal">
               <a class="btn btn--fill" href="https://railin9955.github.io/cocopo-script-guide/" target="_blank" rel="noopener">사용 설명서 보기 <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
             </div>
+          </div>
+        </div>
+      </article>
+
+      <span class="anchor" id="p-replay"></span>
+      <article class="stage stage--replay">
+        <div class="stage__in">
+          <div class="stage__text">
+            <p class="tag reveal">Web Editor · 취미생활</p>
+            <h2 class="reveal">로그 리플북 편집기</h2>
+          </div>
+          <div class="stage__text">
+            <dl class="why reveal">
+              <div><dt>불편</dt><dd>세션 로그를 책으로 남기려면 내지와 표지를 하나하나 직접 조판해야 했습니다.</dd></div>
+              <div class="why__fix"><dt>개선</dt><dd>로그 파일을 불러오면 책으로 펼쳐지고, 바로 고쳐 PDF로 내보냅니다.</dd></div>
+            </dl>
+            <p class="desc reveal">코코포리아(ccfolia) 세션 로그를 책 내지와 표지로 조판하는 웹 편집기 Re:play × Re:ad를 AI와 함께 만들었습니다. 판형과 여백, 글꼴, 표지를 조절할 수 있고, 로그와 이미지는 서버로 보내지 않고 브라우저 안에서만 처리합니다.</p>
+          </div>
+          <div class="embed noted reveal">
+              <iframe data-src="https://railin9955.github.io/RE-AD-PLAY/" name="embed-replay" title="로그 리플북 편집기"></iframe>
+              <button type="button" class="embed__cover" aria-label="눌러서 직접 써 보기"></button>
+              <!-- 업데이트 노트: 새 소식은 <li> 하나를 복사해 맨 위에 넣으세요 -->
+              <section class="notes" aria-label="로그 리플북 편집기 업데이트 노트">
+                <div class="notes__card" tabindex="0">
+                  <h3>업데이트 노트</h3>
+                  <ol>
+                    <li><p><time datetime="2026-12-26">2026.12.26</time></p><h4>편집 화면 리뉴얼</h4><ul><li>편집 화면의 디자인을 새로 정리했습니다.</li><li>쪽 이동 막대에 장을 표시하고, 긴 책에서는 장 이름을 눌러 크게 펼쳐 볼 수 있습니다.</li><li>캐릭터 이름 크기를 한꺼번에 바꾸고, 긴 이름의 처리 방식을 고를 수 있습니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-25">2026.12.25</time></p><h4>속표지 수정</h4><ul><li>부제와 지은이가 제목과 겹치던 문제를 고쳤습니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-24">2026.12.24</time></p><h4>조판 다듬기</h4><ul><li>선택한 글의 크기를 pt로 입력합니다.</li><li>스탠딩이 있는 줄이 두 쪽으로 나뉘지 않습니다.</li><li>PDF의 스탠딩 크기를 바로잡았습니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-24">2026.12.24</time></p><h4>첫 공개</h4><ul><li>코코포리아 로그를 책 내지와 표지로 조판해 PDF로 내보냅니다.</li></ul></li>
+                  </ol>
+                </div>
+              </section>
+              <button type="button" class="notes-btn" aria-expanded="false">업데이트 노트</button>
+              <div class="embed__bar"><span class="embed__start" aria-hidden="true">눌러서 직접 써 보기</span><button type="button" class="embed__done">그만 쓰기</button><a href="https://railin9955.github.io/RE-AD-PLAY/" target="_blank" rel="noopener">새 탭에서 크게 보기 <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
           </div>
         </div>
       </article>
@@ -125,9 +195,24 @@
               <div><dt>불편</dt><dd>면접에 필요한 IT 이슈를 여러 사이트에서 하나씩 찾아봐야 했습니다.</dd></div>
               <div class="why__fix"><dt>개선</dt><dd>이슈 브리핑, 용어 사전, 적성 연습을 한 페이지에 모았습니다.</dd></div>
             </dl>
-            <div class="embed">
+            <div class="embed noted">
               <iframe data-src="https://railin9955.github.io/SSAFY_DAILY_ISSUES/" name="embed-issues" title="IT 데일리 · SSAFY PT면접 대비"></iframe>
               <button type="button" class="embed__cover" aria-label="눌러서 직접 써 보기"></button>
+              <!-- 업데이트 노트: 새 소식은 <li> 하나를 복사해 맨 위에 넣으세요 -->
+              <section class="notes" aria-label="IT 데일리 업데이트 노트">
+                <div class="notes__card" tabindex="0">
+                  <h3>업데이트 노트</h3>
+                  <ol>
+                    <li><p><time datetime="2026-12-23">2026.12.23</time></p><h4>디자인 리뉴얼과 새 탭</h4><ul><li>삼성SDS 인사이트, 과기정통부 ICT, 적성 연습 탭을 추가했습니다.</li><li>이슈의 해결에 연결할 기술을 함께 보여 줍니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-11">2026.12.11</time></p><h4>발표문과 빈출 키워드</h4><ul><li>1분 PT 연습을 날짜별 발표문으로 바꿨습니다.</li><li>기사마다 PT에 활용할 SSAFY 빈출 키워드를 붙였습니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-10">2026.12.10</time></p><h4>IT 용어 사전과 쉬운 PT 가이드</h4><ul><li>용어 76개를 담은 사전 탭을 추가했습니다.</li><li>기사에 비전공자용 PT 가이드를 넣었습니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-09">2026.12.09</time></p><h4>뉴스룸 탭</h4><ul><li>삼성전자 뉴스룸 기사의 요약과 PT 연결 포인트를 모았습니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-06">2026.12.06</time></p><h4>데일리 기사 개편</h4><ul><li>하루 기사를 6개로 정하고 산업 동향과 기술 트렌드를 더했습니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-04">2026.12.04</time></p><h4>첫 공개</h4><ul><li>IT 이슈 브리핑과 SSAFY 빈출 개념 카드 17장으로 시작했습니다.</li></ul></li>
+                  </ol>
+                </div>
+              </section>
+              <button type="button" class="notes-btn" aria-expanded="false">업데이트 노트</button>
               <div class="embed__bar"><span class="embed__start" aria-hidden="true">눌러서 직접 써 보기</span><button type="button" class="embed__done">그만 쓰기</button><a href="https://railin9955.github.io/SSAFY_DAILY_ISSUES/" target="_blank" rel="noopener">새 탭에서 크게 보기 <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
             </div>
           </section>
@@ -137,9 +222,22 @@
               <div><dt>불편</dt><dd>직원별 출퇴근과 지각, 연장근무를 따로 기록하고 다시 집계해야 했습니다.</dd></div>
               <div class="why__fix"><dt>개선</dt><dd>버튼으로 출퇴근을 기록하고, 근무시간을 그래프와 엑셀로 바로 확인합니다. </dd></div>
             </dl>
-            <div class="embed">
+            <div class="embed noted">
               <iframe data-src="attendance/" name="embed-attendance" title="출결 관리"></iframe>
               <button type="button" class="embed__cover" aria-label="눌러서 직접 써 보기"></button>
+              <!-- 업데이트 노트: 새 소식은 <li> 하나를 복사해 맨 위에 넣으세요 -->
+              <section class="notes" aria-label="출결 관리 업데이트 노트">
+                <div class="notes__card" tabindex="0">
+                  <h3>업데이트 노트</h3>
+                  <ol>
+                    <li><p><time datetime="2026-12-24">2026.12.24</time></p><h4>회사별 관리와 새 디자인</h4><ul><li>회사마다 근무자 명단과 출결을 따로 관리합니다.</li><li>둥근 카드 디자인으로 바꾸고 메뉴에 로그아웃 버튼을 넣었습니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-23">2026.12.23</time></p><h4>연말정산 안내</h4><ul><li>세액계산과 공제 요건, 2026 개정세법 요약, 주택자금·월세 Q&amp;A를 추가했습니다.</li><li>글씨 크기를 각자 조절하고 근무자 목록을 접을 수 있습니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-13">2026.12.13</time></p><h4>추가 업무 배정과 엑셀 출결표</h4><ul><li>추가 업무를 배정하고 근로자가 확인할 수 있습니다.</li><li>지각과 연장, 결근을 색으로 구분한 엑셀 출결표를 내려받습니다.</li><li>현재 시각과 날씨를 위쪽에 표시합니다.</li></ul></li>
+                    <li><p><time datetime="2026-12-13">2026.12.13</time></p><h4>첫 공개</h4><ul><li>버튼으로 출퇴근을 기록하는 웹페이지를 만들었습니다.</li></ul></li>
+                  </ol>
+                </div>
+              </section>
+              <button type="button" class="notes-btn" aria-expanded="false">업데이트 노트</button>
               <div class="embed__bar"><span class="embed__start" aria-hidden="true">눌러서 직접 써 보기</span><button type="button" class="embed__done">그만 쓰기</button><a href="attendance/" target="_blank" rel="noopener">새 탭에서 크게 보기 <svg class="arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
             </div>
           </section>
@@ -272,7 +370,7 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=20261226a"></script>
+  <script src="js/main.js?v=20261226b"></script>
   <!-- 개발용 컨트롤 패널: 주소 끝에 ?dev 를 붙였을 때만 열려요. 방문자에게는 보이지 않아요 -->
   <script>
     if (new URLSearchParams(location.search).has('dev')) {

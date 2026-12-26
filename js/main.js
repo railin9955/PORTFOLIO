@@ -111,28 +111,65 @@ document.querySelectorAll('.embed').forEach(box => {
   use(false);
   cover.addEventListener('click', () => { use(true); frame.focus({ preventScroll: true }); });
   box.querySelector('.embed__done').addEventListener('click', () => { use(false); cover.focus({ preventScroll: true }); });
-  new IntersectionObserver(([e], io) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
-    frame.src = frame.dataset.src;
-  }, { rootMargin: '100% 0px' }).observe(box);
   // 화면 밖으로 나가면 다시 덮개를 씌움
   new IntersectionObserver(([e]) => { if (!e.isIntersecting) use(false); }).observe(box);
   // 안쪽 페이지가 자기 메뉴 위치를 맞출 때 포트폴리오까지 함께 움직이지 않게 함
-  frame.addEventListener('load', () => {
+  // (불러오는 도중에도 메뉴를 맞추는 페이지가 있어서, 다 열리기 전부터 확인함)
+  const patched = new WeakSet();
+  const holdScroll = () => {
     try {
-      // 안쪽 페이지의 메뉴가 휴대폰 너비를 넘어 화면이 옆으로 밀리는 것을 막음
-      const fix = frame.contentDocument.createElement('style');
-      fix.textContent = 'html { overflow-x: clip; } .site-header .header-inner > * { min-width: 0; max-width: 100%; }';
-      frame.contentDocument.head.append(fix);
       const proto = frame.contentWindow.Element.prototype, original = proto.scrollIntoView;
+      if (patched.has(proto)) return;
+      patched.add(proto);
       proto.scrollIntoView = function (...args) {
+        if (!box.classList.contains('is-on')) return;  // 직접 쓰기 전에는 움직일 필요가 없음
         const y = window.scrollY;
         original.apply(this, args);
         window.scrollTo({ top: y, behavior: 'instant' });
       };
     } catch { /* 다른 주소에서 불러온 화면은 건드리지 않음 */ }
+  };
+  let watch;
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    holdScroll();
+    frame.src = frame.dataset.src;
+    watch = setInterval(holdScroll, 4);
+  }, { rootMargin: '100% 0px' }).observe(box);
+  frame.addEventListener('load', () => {
+    if (!frame.src) return;
+    clearInterval(watch);
+    holdScroll();
+    try {
+      // 안쪽 페이지의 메뉴가 휴대폰 너비를 넘어 화면이 옆으로 밀리는 것을 막음
+      const fix = frame.contentDocument.createElement('style');
+      fix.textContent = 'html { overflow-x: clip; } .site-header .header-inner > * { min-width: 0; max-width: 100%; }';
+      frame.contentDocument.head.append(fix);
+    } catch { /* 다른 주소에서 불러온 화면은 건드리지 않음 */ }
   });
+});
+
+// ===== 업데이트 노트 =====
+// 마우스: 대표 사진에 커서를 올리는 동안 보임 / 터치·키보드: "업데이트 노트" 버튼으로 열고 닫음
+document.querySelectorAll('.noted').forEach(box => {
+  const btn = box.querySelector('.notes-btn');
+  const card = box.querySelector('.notes__card');
+  const set = (on) => {
+    if (on && !box.classList.contains('is-noted')) card.scrollTop = 0;
+    box.classList.toggle('is-noted', on);
+    btn.setAttribute('aria-expanded', on);
+  };
+  // 사진과 사진 사이의 빈 배경에서는 열리지 않음
+  box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') set(e.target !== box && !box.classList.contains('is-on')); });
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') set(false); });
+  let hovered = false;
+  btn.addEventListener('pointerdown', e => { hovered = e.pointerType === 'mouse'; });
+  btn.addEventListener('click', () => { set(hovered || !box.classList.contains('is-noted')); hovered = false; });
+  box.querySelector('.embed__cover')?.addEventListener('click', () => set(false));
+  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !box.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) set(false); });
 });
 
 // ===== 스크롤하면 요소가 떠오르는 효과 =====

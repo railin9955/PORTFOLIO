@@ -53,6 +53,15 @@
   --embed-h: 720;           /* 높이 px */
   --embed-zoom: .86;        /* 화면 배율 (PC) */
   --embed-gap: 112;         /* 두 화면 사이 px */
+  /* 업데이트 노트 (대표 사진 위) */
+  --note-dim: .3;           /* 사진 위에 까는 검은색 진하기 */
+  --note-w: 460;            /* 노트 최대 너비 px */
+  --note-h: 86;             /* 노트 최대 높이 (사진 높이의 %) */
+  --note-size: 15;          /* 글자 크기 px */
+  --note-round: 16;         /* 모서리 둥글기 px */
+  --note-delay: .12;        /* 커서를 올린 뒤 기다리는 시간 초 */
+  --note-dur: .3;           /* 나타나는 시간 초 */
+  --note-y: 14;             /* 떠오르는 거리 px */
   /* 글자와 간격 */
   --body-size: 17;
   --section-title: 52;
@@ -71,11 +80,13 @@
 
   /* 무대 배경색 */
   --c-planner: var(--blue-800);
+  --c-replay: var(--blue-100);
   --c-vibe: var(--blue-900);
   --c-tax: var(--blue-100);
   --c-contact: var(--blue-800);
   /* 위 배경 위의 글자색 */
   --on-planner: #fff;
+  --on-replay: var(--text);
   --on-vibe: #fff;
   --on-tax: var(--text);
   --on-contact: #fff;
@@ -169,7 +180,7 @@ ul, ol { list-style: none; }
 
 .index {
   position: relative; width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 32px 36px;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px;
   animation: fadeUp 1s .75s var(--ease) backwards;
 }
 .index a { padding: 18px 0 8px; border-top: 1px solid rgba(255,255,255,.35); transition: border-color .3s; }
@@ -258,10 +269,17 @@ a:hover > .arrow { transform: translate(3px, -3px); }
 .stage--cocopo .btn--fill { background: #fff; border-color: #fff; color: var(--blue-900); }
 .stage--cocopo .btn:hover { background: var(--blue-200); border-color: var(--blue-200); }
 .panel-shot { justify-self: center; }
+.panel-shot__img { position: relative; }
 .panel-shot img {
   display: block; width: min(var(--panel-w) * 1px, 100%, 46svh); height: auto; border-radius: 15px;
   box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 40px 90px -20px rgba(33,150,243,.45);
 }
+
+/* 로그 리플북 */
+.stage--replay { background: var(--c-replay); color: var(--on-replay); }
+.stage--replay .stage__in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 40px; }
+.stage--replay .why { margin-top: 6px; }
+.stage--replay .why__fix dt { background: var(--blue-900); color: #fff; }
 
 /* 바이브 코딩 */
 .stage--vibe { background: var(--c-vibe); color: var(--on-vibe); }
@@ -286,6 +304,58 @@ a:hover > .arrow { transform: translate(3px, -3px); }
 .embed__bar a { background: var(--blue-100); color: var(--blue-900); }
 .embed__bar a:hover { background: var(--blue-200); }
 .embed__bar button:hover { background: var(--blue-800); }
+
+/* =========================================
+   업데이트 노트 — 대표 사진에 커서를 올리면 검은색을 깔고 그 위에 보임
+   (is-noted 는 main.js가 넣어줌. 터치와 키보드에서는 "업데이트 노트" 버튼으로 열림)
+   ========================================= */
+.noted { --note-t: calc(var(--note-dur) * 1s) var(--ease); --note-wait: 0s; }
+.noted.is-noted { --note-wait: calc(var(--note-delay) * 1s); }
+.notes {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px;
+  background: rgb(0 0 0 / var(--note-dim)); border-radius: inherit;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--note-t) var(--note-wait), visibility var(--note-t) var(--note-wait);
+}
+.is-noted .notes { opacity: 1; visibility: visible; }
+.notes__card {
+  width: min(var(--note-w) * 1px, 100%); max-height: min(var(--note-h) * 1%, 100%); overflow-y: auto; pointer-events: auto;
+  padding: 22px 24px; border-radius: calc(var(--note-round) * 1px); background: #fff; color: var(--text);
+  font-size: calc(var(--note-size) * 1px); line-height: 1.55; text-align: left;
+  transform: translateY(calc(var(--note-y) * 1px)); transition: transform var(--note-t) var(--note-wait);
+}
+.is-noted .notes__card { transform: none; }
+.notes__card:focus-visible { outline-offset: -4px; border-radius: calc(var(--note-round) * 1px); }
+.notes__card h3 { margin: 0 0 14px; font-size: 1.35em; font-weight: 800; line-height: 1.3; letter-spacing: -.02em; }
+.notes__card ol > li { padding: 14px 0; border-top: 1px solid var(--line); }
+.notes__card ol > li:last-child { padding-bottom: 0; }
+.notes__card p { display: flex; gap: 8px; font-size: .92em; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.notes__card p b { color: var(--blue-800); }
+.notes__card h4 { font-size: 1.08em; font-weight: 700; line-height: 1.4; margin: 2px 0 4px; }
+.notes__card ul { display: grid; gap: 3px; padding-left: 1.1em; list-style: disc; color: var(--text-sub); }
+.notes__card a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 14px; font-weight: 700; color: var(--blue-800); }
+.notes-btn {
+  display: block; min-height: 44px; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 999px;
+  background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .3s, color .3s;
+}
+/* DROP: 휴대폰 모양을 따라 어두워지도록 사진 자체에 검은색을 깖 */
+.phones { position: relative; }
+.phones .phone { transition: filter var(--note-t) var(--note-wait); }
+.phones.is-noted .phone { filter: brightness(calc(1 - var(--note-dim))); }
+.phones .notes { inset: 0 0 60px; background: none; }
+.phones .notes-btn { position: relative; z-index: 1; margin-top: 16px; }
+.phones .notes-btn:hover, .phones .notes-btn[aria-expanded=true] { background: var(--on-planner); color: var(--c-planner); }
+/* 코코포 */
+.panel-shot__img { border-radius: 15px; }
+.panel-shot .notes-btn { margin: 16px auto 0; }
+.panel-shot .notes-btn:hover, .panel-shot .notes-btn[aria-expanded=true] { background: #fff; color: var(--blue-900); }
+/* 페이지 안에서 작동하는 화면: 아래쪽 버튼을 가리지 않음 */
+.embed .notes { padding-bottom: 82px; }
+.embed.is-noted .embed__cover { background: none; }
+.embed__bar { z-index: 3; }
+.embed .notes-btn { position: absolute; z-index: 3; right: 16px; bottom: 20px; min-height: 46px; border: 0; background: #fff; color: var(--blue-900); box-shadow: 0 10px 30px -8px rgba(7,26,58,.6); }
+.embed .notes-btn:hover, .embed .notes-btn[aria-expanded=true] { background: var(--blue-100); }
+.embed.is-on :is(.notes, .notes-btn) { display: none; }
 
 /* 연말정산 실무 */
 .stage--tax { background: var(--c-tax); color: var(--on-tax); }
@@ -378,6 +448,7 @@ a:hover > .arrow { transform: translate(3px, -3px); }
    ========================================= */
 @media (max-width: 1024px) {
   .stage__in { gap: 40px; }
+  .stage--replay .stage__in { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .index, .skill-list { grid-template-columns: 1fr 1fr; }
   .about__grid { grid-template-columns: minmax(0, 1fr); gap: 56px; }
   .split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -411,7 +482,7 @@ a:hover > .arrow { transform: translate(3px, -3px); }
 
   /* 모바일에서는 겹치지 않고 내용 길이만큼만 */
   .stage { position: relative; top: 0; min-height: 0; }
-  .stage__in, .stage--cocopo .stage__in { grid-template-columns: minmax(0, 1fr); padding: 96px 20px 72px; gap: 48px; transform: none; opacity: 1; }
+  .stage__in, .stage--cocopo .stage__in, .stage--replay .stage__in { grid-template-columns: minmax(0, 1fr); padding: 96px 20px 72px; gap: 48px; transform: none; opacity: 1; }
   .stage--cocopo .stage__text { order: -1; }
   .phones { --w: min(var(--phone-w) * 1px, 46vw); padding-block: 12px; }
   .panel-shot img { width: min(var(--panel-w) * 1px, 78vw); }
@@ -426,6 +497,11 @@ a:hover > .arrow { transform: translate(3px, -3px); }
   .embed iframe { width: 100%; height: 100%; transform: none; }
   .embed__bar { inset: auto 0 14px; gap: 6px; }
   .embed__bar > * { padding: 0 13px; font-size: 14px; }
+  .stage--replay .stage__in { gap: 24px; }
+  .embed .notes-btn { inset: 12px 12px auto auto; min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .embed .notes { padding: 64px 12px 72px; }
+  .notes__card { padding: 18px; }
+  .panel-shot .notes, .phones .notes { padding: 8px; }
   .why__fix dd { font-size: min(calc(var(--why-size) * 1px), 18px); }
   .figures { gap: 16px; }
   .stage--tax dd { font-size: 17vw; }
