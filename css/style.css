@@ -221,6 +221,8 @@ a:hover > .arrow { transform: translate(3px, -3px); }
 
 /* 오프라인 스터디 플래너 */
 .stage--planner { background: var(--c-planner); color: var(--on-planner); }
+.drop-wm { display: block; width: min(100%, 4.1em); height: auto; }
+.slogan { margin-top: 14px; font-size: 20px; font-weight: 600; }
 /* 채운 버튼은 배경색을 바꿔도 묻히지 않게 글자색과 배경색을 서로 뒤집어 씀 */
 .stage--planner .btn--fill, .stage--planner .btn:hover { background: var(--on-planner); border-color: var(--on-planner); color: var(--c-planner); }
 .phones {

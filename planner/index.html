@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오프라인 스터디 플래너 · 데모</title>
-<meta name="description" content="인터넷 없이 내 휴대폰 안에서만 동작하는 안드로이드 스터디 플래너 앱을 웹에서 그대로 체험해 보는 데모">
+<title>DROP 오프라인 스터디 플래너 · 데모</title>
+<link rel="icon" type="image/svg+xml" href="../assets/planner/drop-icon.svg">
+<meta name="description" content="DROP: 인터넷 없이 내 휴대폰 안에서만 동작하는 안드로이드 스터디 플래너 앱을 웹에서 그대로 체험해 보는 데모">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
   /* theme roles (하늘). In the app these come from the chosen theme. */
@@ -455,14 +456,21 @@
   .chk{cursor:pointer;display:flex;align-items:center;justify-content:center}
   .chk.on{background:var(--btn);border-color:var(--btn)}
   .chk.on::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+  #ld{position:absolute;inset:0;width:100%;height:100%;z-index:999;cursor:pointer;display:block}#ld[hidden]{display:none}
+  .intro{word-break:keep-all;max-width:100%}
+  @media(max-width:800px){.phone{zoom:var(--fit,1)}}
+  .drop-wm{display:block;width:min(100%,260px);height:auto;color:#1F5F8B}
+  .slogan{margin:0 0 14px;font-weight:700;color:#1F5F8B}
+  .again{font:inherit;font-size:14px;font-weight:700;min-height:44px;margin-top:14px;padding:0 18px;border-radius:999px;border:1px solid #1f5f8b40;background:#fff;color:#1F5F8B;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="intro">
     <a class="back" href="../#work">← 포트폴리오로</a>
-    <p class="eyebrow">ANDROID APP · OFFLINE</p>
-    <h1>오프라인 스터디 플래너</h1>
+    <p class="eyebrow">오프라인 스터디 플래너 · ANDROID APP</p>
+    <h1><svg class="drop-wm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 379 101" role="img" aria-label="DROP"><g fill="currentColor"><path transform="translate(0)" d="M0 6A6 6 0 0 1 6 0L30 0A50 50 0 0 1 80 50L80 50A50 50 0 0 1 30 100L6 100A6 6 0 0 1 0 94ZM19 21A2 2 0 0 1 21 19L30 19A31 31 0 0 1 61 50L61 50A31 31 0 0 1 30 81L21 81A2 2 0 0 1 19 79Z" clip-rule="evenodd" fill-rule="evenodd"></path><path transform="translate(93)" d="M0 6A6 6 0 0 1 6 0L47 0A31 31 0 0 1 78 31L78 31.93A30.07 30.07 0 0 1 47.93 62L47 62L71.37 90.07A6 6 0 0 1 66.84 100L60.04 100A6 6 0 0 1 55.4 97.8L26.1 62L19 62L19 94A6 6 0 0 1 13 100L6 100A6 6 0 0 1 0 94ZM19 20.05A2 2 0 0 1 21 18.05L46.05 18.05A12.95 12.95 0 0 1 59 31L59 31A12.95 12.95 0 0 1 46.05 43.95L21 43.95A2 2 0 0 1 19 41.95Z" clip-rule="evenodd" fill-rule="evenodd"></path><path transform="translate(303)" d="M0 6A6 6 0 0 1 6 0L45 0A31 31 0 0 1 76 31L76 31A31 31 0 0 1 45 62L19 62L19 94A6 6 0 0 1 13 100L6 100A6 6 0 0 1 0 94ZM19 20.05A2 2 0 0 1 21 18.05L44.05 18.05A12.95 12.95 0 0 1 57 31L57 31A12.95 12.95 0 0 1 44.05 43.95L21 43.95A2 2 0 0 1 19 41.95Z" clip-rule="evenodd" fill-rule="evenodd"></path></g><path d="M210.51 12.95Q211.4 11.7 212.3 12.95C215.83 17.9 220.37 21.47 220.37 28.19A8.96 8.96 0 0 1 202.44 28.19C202.44 21.47 206.97 17.9 210.51 12.95Z" fill="currentColor" fill-opacity="1"></path><path d="M237.1 2.36Q238 1.11 238.9 2.36C242.43 7.31 246.96 10.88 246.96 17.6A8.96 8.96 0 0 1 229.04 17.6C229.04 10.88 233.57 7.31 237.1 2.36Z" fill="currentColor" fill-opacity="1"></path><path d="M263.7 12.95Q264.6 11.7 265.49 12.95C269.03 17.9 273.56 21.47 273.56 28.19A8.96 8.96 0 0 1 255.63 28.19C255.63 21.47 260.17 17.9 263.7 12.95Z" fill="currentColor" fill-opacity="1"></path><path d="M199.49 38.53Q200.39 37.27 201.28 38.53C204.82 43.48 209.35 47.04 209.35 53.76A8.96 8.96 0 0 1 191.42 53.76C191.42 47.04 195.96 43.48 199.49 38.53Z" fill="currentColor" fill-opacity="1"></path><path d="M274.72 38.53Q275.61 37.27 276.51 38.53C280.04 43.48 284.58 47.04 284.58 53.76A8.96 8.96 0 0 1 266.65 53.76C266.65 47.04 271.18 43.48 274.72 38.53Z" fill="currentColor" fill-opacity="1"></path><path d="M210.51 64.1Q211.4 62.85 212.3 64.1C215.83 69.05 220.37 72.62 220.37 79.34A8.96 8.96 0 0 1 202.44 79.34C202.44 72.62 206.97 69.05 210.51 64.1Z" fill="currentColor" fill-opacity="1"></path><path d="M237.1 74.69Q238 73.44 238.9 74.69C242.43 79.64 246.96 83.21 246.96 89.93A8.96 8.96 0 0 1 229.04 89.93C229.04 83.21 233.57 79.64 237.1 74.69Z" fill="currentColor" fill-opacity="1"></path><path d="M263.7 64.1Q264.6 62.85 265.49 64.1C269.03 69.05 273.56 72.62 273.56 79.34A8.96 8.96 0 0 1 255.63 79.34C255.63 72.62 260.17 69.05 263.7 64.1Z" fill="currentColor" fill-opacity="1"></path><path d="M225.6 51.03l8.78 8.78l16.02 -18.08" fill="none" stroke="currentColor" stroke-width="8.78" stroke-linecap="round" stroke-linejoin="round"></path></svg></h1>
+    <p class="slogan">매일 한 방울, 일상을 채우다</p>
     <p class="lead">인터넷 없이 내 휴대폰 안에서만 동작하는 공부 플래너예요. 오른쪽 화면은 앱과 똑같이 움직이는 웹 데모예요. 직접 눌러 보세요.</p>
     <ul class="feat">
       <li><b>할 일 · 일정</b>눌러서 수정, 기간·반복, 제목에 쓴 시간 자동 입력</li>
@@ -471,12 +479,13 @@
       <li><b>유리 디자인</b>7가지 파스텔 테마, 라이트·다크 전환</li>
     </ul>
     <div class="try"><b>테마 바꿔 보기</b><div class="themes" id="themes"></div></div>
+    <button class="again" id="again" type="button">앱 다시 열기</button>
     <p class="stack">Kotlin · Jetpack Compose · Glance 위젯 · GitHub Actions 빌드 · AI와 함께 기획부터 배포까지</p>
     <p class="note">데모에 보이는 일정은 모두 예시예요.</p>
   </div>
 
   <div class="phone todayB topRail" id="phone">
-    <div class="blobs"></div>
+    <div class="blobs"></div><canvas id="ld" hidden role="img" aria-label="DROP 로딩 화면. 누르면 건너뛰어요"></canvas>
     <div class="screen">
      <div id="monthView" class="hidden"></div>
      <div id="weekView" class="hidden"></div>
@@ -1266,5 +1275,94 @@ drawNotif();
 applyMode();
 requestAnimationFrame(()=>{document.querySelector('#ticons button[data-r=mode]').innerHTML=icon(isDark()?'moon':'sun');topDraw()});
 </script>
+<script type="x-shader" id="fs">
+precision highp float;
+uniform vec2 R;uniform vec4 D[8];uniform vec4 B;uniform vec2 S;uniform vec2 K[3];uniform float kr,sk,mt,fade,tipr,tp,rip,ria,ry,gl,ckd,shn,dk,shd;uniform vec3 c1,c2,c3,wa,wd,ck,cd;
+// 끝이 둥근 원뿔 = 물방울
+float cone(vec3 p,float r1,float r2,float h){vec2 q=vec2(length(p.xz),p.y);float b=(r1-r2)/max(h,1e-4);b=clamp(b,-.99,.99);float a=sqrt(1.-b*b),k=dot(q,vec2(-b,a));if(k<0.)return length(q)-r1;if(k>a*h)return length(q-vec2(0.,h))-r2;return dot(q,vec2(a,b))-r1;}
+float cap(vec3 p,vec2 a,vec2 b,float r){vec3 A=vec3(a,0.),pa=p-A,ba=vec3(b,0.)-A;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-6),0.,1.);return length(pa-ba*h)-r;}
+float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float map(vec3 p){float d=1.;
+ for(int i=0;i<8;i++){vec4 q=D[i];if(q.w<.002)continue;vec2 v=p.xy-q.xy;if(dot(v,v)>.09)continue;float c=cos(q.z),s=sin(q.z);v=vec2(c*v.x+s*v.y,-s*v.x+c*v.y);d=sm(d,cone(vec3(v,p.z),q.w,q.w*tp,q.w*tipr),min(sk,q.w*.6));}
+ if(B.z>.002){vec3 v=vec3((p.xy-B.xy)/S,p.z/min(1.,S.x));float m=min(S.x,S.y);d=sm(d,cone(v,B.z,B.z*mix(.95,.1,min(1.,B.w)),B.z*(.02+1.75*B.w))*m,sk);}
+ if(kr>.002){float t=sm(cap(p,K[0],K[1],kr),cap(p,K[1],K[2],kr),kr*mix(.9,max(.01,.12*ckd),mt));d=sm(d,t,max(.001,sk*(1.-mt)));}
+ return d;}
+vec3 bg(vec2 u){float y=clamp(u.y*.53+.5,0.,1.);vec3 c=mix(c2,c1,y);c=mix(c,c3,smoothstep(.2,1.1,length(u-vec2(.5,-.95)))*0.+smoothstep(1.1,0.,length(u-vec2(.5,-.9)))*.7);return c;}
+void main(){vec2 u=(gl_FragCoord.xy-.5*R)/R.x;float px=1./R.x;vec3 col=bg(u);
+ // 떨어진 자리의 물결
+ if(ria>.003){vec2 e=(u-vec2(0.,ry))*vec2(1.,3.1);float l=length(e);for(int i=0;i<3;i++){float r=rip-float(i)*.095;if(r>0.){float w=.007+.02*r;float g=(l-r)/w;col+=(dk>.5?wa*.55:vec3(.55))*exp(-g*g)*ria*(1.-float(i)*.28);float g2=(l-r-w*1.5)/w;col-=(dk>.5?vec3(.03):(vec3(1.)-wd)*.3)*exp(-g2*g2)*ria*(1.-float(i)*.28);}}}
+ // 부드러운 그림자와 그 안의 빛 모임
+ float ds=map(vec3(u+vec2(-.018,.034),-.02));float s1=smoothstep(.05,-.05,ds);col=mix(col,col*mix(wd,vec3(1.),.35),s1*.55*shd*fade*mix(1.,ckd,mt));
+ vec3 p=vec3(u,.26);float d=0.,md=1.;vec3 mp=p;bool hit=false;
+ for(int i=0;i<44;i++){d=map(p);if(d<md){md=d;mp=p;}if(d<.0006){hit=true;break;}p.z-=d*.92;if(p.z<-.2)break;}
+ float cov=hit?1.:1.-smoothstep(0.,1.6*px,md);
+ if(cov>.001){p=mp;vec2 h=vec2(.0012,0.);vec3 n=normalize(vec3(map(p+h.xyy)-map(p-h.xyy),map(p+h.yxy)-map(p-h.yxy),map(p+h.yyx)-map(p-h.yyx)));
+  float nz=clamp(n.z,0.,1.),fr=pow(1.-nz,3.);vec3 L=normalize(vec3(-.5,.75,.62)),H=normalize(L+vec3(0.,0.,1.));
+  vec3 rf=bg(u-n.xy*.55);float dens=mix(.95,.32,gl);vec3 body=mix(rf,mix(wa,wd,.45+.45*smoothstep(-.6,.9,dot(n.xy,L.xy))),dens);
+  body+=mix(wa,vec3(1.),.55)*pow(clamp(dot(n.xy,-L.xy*1.12),0.,1.),2.2)*(.25+.55*gl);
+  body=mix(body,wd,smoothstep(.55,1.,1.-nz)*.5);
+  float df=.5+.5*dot(n,L);vec3 cc=min(cap(p,K[0],K[1],kr),cap(p,K[1],K[2],kr))<.012?ck:cd;vec3 sol=cc*(.62+.5*df)+fr*.18*vec3(1.);
+  sol=mix(cc,sol,ckd);vec3 o=mix(body,sol,mt);
+  float sp=pow(max(dot(n,H),0.),160.),sf=pow(max(dot(n,H),0.),22.);o+=(sp*1.2+sf*.22)*shn*mix(1.,.45*ckd,mt);o+=fr*mix(.35,.1*ckd,mt)*shn*mix(wa,vec3(1.),.6);
+  col=mix(col,o,cov*fade);}
+ gl_FragColor=vec4(col+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5)/255.,1.);}
+</script>
+<script>(()=>{'use strict';
+// 앱을 켤 때 나오는 물방울 로딩. 값은 앱 1.1.0과 같아요
+const $=i=>document.getElementById(i);
+const TH=[['분홍','#EFA3B6','#FADCE4','#A3324F','#F8DCCB'],['노랑','#F2CF5B','#FCEFC0','#7A5A00','#F7D6C6'],['연두','#A8D58A','#DFF0D0','#3E6B1F','#CFE9E6'],['하늘','#8EC5EC','#D6EAF8','#1F5F8B','#DDD7F3'],['연보라','#BBA6E8','#E6DDF7','#5B3FA0','#D2E2F5'],['연회색','#BFC3C9','#E4E5E8','#45494F','#DCE3EC'],['아이보리','#E3D3B0','#F1E8D3','#6E5A33','#F1DAD3']];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=c=>`rgb(${c.map(v=>Math.round(v*255)).join()})`;
+const W=[1,1,1],N=[.039,.067,.094];
+const BASE={tin:.5,tspin:1.7,thold:.42,tfall:.3,tmorph:.55,tend:.9,curve:.22,gap:0,ring:.225,dsize:.053,tilt:1,big:.13,sk:.055,jelly:.6,stretch:.5,drop:.36,splash:.6,ripple:.7,csize:.56,cthick:.17,ckd:0,bounce:.55,glass:.65,shine:.8,shadow:.7,theme:3,logo:0,ckm:0,ch:202,cs:.63,cl:.33};
+// 린이 고른 값 (2026-12-25)
+const LIN={tin:.6,tspin:.85,tfall:.2,curve:.55,tilt:.1,big:.14,sk:.051,jelly:1,stretch:.64,splash:.56,bounce:.62,glass:.94,shine:.58,shadow:.96,theme:3,logo:0,ckm:1,ch:212,cs:.85,cl:.47};
+const PRE={'린 설정':LIN,기본:{},빠르게:{tin:.3,tspin:1.05,thold:.22,tfall:.22,tmorph:.4,tend:.55},차분하게:{tin:.7,tspin:2.5,thold:.7,tfall:.42,tmorph:.8,tend:1.2,jelly:.25,bounce:.15,splash:.2},탱탱하게:{jelly:1,stretch:.9,bounce:1,splash:1,sk:.075,big:.14}};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},lp=(a,b,t)=>a+(b-a)*t,back=(u,s)=>{u=cl(u)-1;return u*u*((s+1)*u+s)+1};
+const marks=q=>{const a=q.tin,b=a+q.tspin,c=b+q.thold,d=c+q.tfall,e=d+q.tmorph;return[a,b,c,d,e,e+q.tend]};
+// 시간 t의 모든 위치와 크기. 화면 폭=1, 위쪽이 +y. 앱(Kotlin)으로 옮길 때도 이 함수만 옮기면 된다
+function pose(t,q){const[A,Bt,C,F,M,E]=marks(q),o={D:[],B:[0,0,0,0],S:[1,1],K:[0,0,0,0,0,0],kr:0,mt:0,fade:1,rip:0,ria:0,ry:-q.drop},st=q.gap*.6,dur=q.tspin*(1-st);
+ let arr=0,wob=0;const tail=ss(E-.28,E,t);
+ for(let i=0;i<8;i++){const a0=i*Math.PI/4,u=cl((t-A-q.tspin*st*i/7)/dur),p=Math.pow(u,1.4),da=Math.PI*2*q.curve*p,ang=a0+da,r=q.ring*Math.cos(Math.PI/2*p),x=r*Math.sin(ang),y=r*Math.cos(ang),ap=back((t-i*q.tin*.07)/(q.tin*.55),1.9),ab=ss(.9,1,u);
+  // 원에서 시계방향으로 출발해 중심으로 휘어 들어온다(휘는 정도 .25바퀴 = 반원 곡선). 꼬리는 늘 진행 반대쪽
+  const w=ss(0,.45,u)*q.tilt,th=Math.atan2(Math.cos(a0),Math.sin(a0)),dir=th-da-Math.atan2(Math.PI/2*Math.sin(Math.PI/2*p),4*Math.PI/2*q.curve*Math.cos(Math.PI/2*p)*1+1e-6);
+  o.D.push([x,y,dir*w,q.dsize*Math.max(0,ap)*(1-ab)*Math.min(1,(.012+.3*r)/q.dsize)]);arr+=ss(.6,1,u);if(!i)o.tk=1-ss(A+q.tspin*.6,A+q.tspin*.88,t);const h=t-(A+q.tspin*st*i/7+dur*.95);if(h>0)wob+=Math.exp(-5.5*h)*Math.sin(21*h)*.05*q.jelly}
+ if(t<F&&arr>0){const g=Math.pow(arr/8,.42),hold=ss(Bt-.12,C,t),tp=ss(Bt-.25,Bt+q.thold*.7,t),f=cl((t-C)/q.tfall),ten=Math.sin(Math.PI*.5*ss(Bt+q.thold*.35,C,t))*(1-ss(0,.35,f));
+  const y=.018*Math.sin(Math.PI*hold)-ten*.02*q.stretch-(q.drop-.02)*f*f-.0*hold,st2=1+ten*.16*q.stretch+f*.3*q.stretch+wob;o.B=[0,y,q.big*g,tp];o.S=[1/Math.sqrt(Math.max(.4,st2)),st2]}
+ if(t>=F){const a=t-F,m=cl(a/q.tmorph),sz=q.logo?.3:q.csize,mv=back(ss(0,1,cl(m*1.05)),.6+q.bounce*1.6),g1=back(cl((m-.12)/.5),q.bounce*2.2),g2=back(cl((m-.24)/.68),q.bounce*2.2);
+  const V=[-.07*sz,-.19*sz],P=[-.24*sz,-.02*sz],Q=[.24*sz,.16*sz],vx=V[0]*mv,vy=lp(-q.drop+.02,V[1],mv);
+  const sq=Math.exp(-7*a)*Math.cos(17*a),z=1-ss(.05,.62,m),sc=1-.25*tail;o.B=[vx,vy-.0,q.big*Math.pow(z,.6),(1-ss(0,.07,a))*.9];o.S=[1+.62*sq*(.5+q.stretch),Math.max(.34,1-.55*sq*(.5+q.stretch))];
+  o.K=[vx+(P[0]-V[0])*g1,vy+(P[1]-V[1])*g1,vx,vy,vx+(Q[0]-V[0])*g2,vy+(Q[1]-V[1])*g2].map(v=>v*sc);o.kr=q.cthick*sz*.5*ss(0,.3,m)*sc;o.mt=ss(.4,.95,m);
+  o.rip=.06+.44*(1-Math.exp(-2.5*a));o.ria=q.ripple*Math.exp(-2.9*a)*ss(0,.05,a);
+  o.tk=q.logo&&t>=M?1:0;
+  // 튀는 작은 방울
+  for(let i=0;i<8;i++){const s=i%2?1:-1,k=(i>>1)/3,vx0=s*(.16+.3*k),vy0=.95-.4*k+.12*(i%3),X=vx0*a*1.5,Y=-q.drop+vy0*a-2.6*a*a,al=(Y>-q.drop-.01?1:0)*(1-ss(.5,.72,a));o.D[i]=[X,Y,Math.atan2(vx0*1.5,-(vy0-5.2*a))*0+Math.atan2(-vx0*1.5*Math.sign(-(vy0-5.2*a)),Math.abs(vy0-5.2*a))*.6,q.splash*(.014+.012*((i*5)%4)/3)*al*ss(0,.04,a)]}
+  if(q.logo){const lo=t-M;for(let i=0;i<8;i++){const p=back((lo-i*.035)/.35,1.8);if(lo>0){const a0=i*Math.PI/4;o.D[i]=[q.ring*Math.sin(a0),q.ring*Math.cos(a0),0,q.dsize*Math.max(0,p)]}}}}
+ o.fade=1-tail;return o}
+
+const O={speed:1.3,stay:.2,open:.5,soft:1};
+const st={v:{...BASE,...LIN},dark:false},Q=()=>({...st.v,theme:themeIdx,tend:O.stay*O.speed+.28});
+// ---- WebGL ----
+const cv=$('ld'),gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});let U={},scale=1;
+if(gl){const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,$('fs').textContent));gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(pr,'a'),2,gl.FLOAT,false,0,0);
+ for(const k of['R','D','B','S','K','kr','sk','mt','fade','tipr','tp','rip','ria','ry','gl','ckd','shn','dk','shd','c1','c2','c3','wa','wd','ck','cd'])U[k]=gl.getUniformLocation(pr,k)};
+// 체크 색: 색상(도)·선명함·밝기 <-> RGB
+const rgb=(h,s,l)=>[0,8,4].map(n=>{const k=(n+h/30)%12;return l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))}),hsl=([r,g,b])=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;return[Math.round(d?((M==r?(g-b)/d:M==g?(b-r)/d+2:(r-g)/d+4)*60+360)%360:0),+(d?d/(1-Math.abs(2*l-1)):0).toFixed(2),+l.toFixed(2)]};
+const themeCk=q=>{const h=hsl(tpal(q,st.dark).cd);return{ch:h[0],cs:h[1],cl:h[2]}},pal=(q,dark)=>{const c=tpal(q,dark);c.ck=q.ckm?rgb(q.ch,q.cs,q.cl):c.cd;return c};
+function tpal(q,dark){const[ac,ti,de,pa]=TH[q.theme].slice(1).map(hex);return dark?{c1:mix(de,N,.72),c2:mix(de,N,.86),c3:mix(ac,N,.72),wa:mix(ac,W,.1),wd:mix(de,ac,.25),cd:mix(ti,W,.5)}:{c1:mix(ti,W,.35),c2:mix(ti,ac,.35),c3:pa,wa:ac,wd:de,cd:mix(de,N,.05)}}
+function render(tt,w,h){const q=Q(),o=pose(tt,q),c=pal(q,st.dark);if(!gl)return;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);gl.uniform2f(U.R,w,h);gl.uniform4fv(U.D,o.D.flat());gl.uniform4fv(U.B,o.B);gl.uniform2fv(U.S,o.S);gl.uniform2fv(U.K,o.K);
+ const f={kr:o.kr,sk:o.tk&&tt>1&&o.mt>.5?.004:q.sk,mt:o.mt,fade:o.fade,tipr:lp(.25,1.74,o.tk),tp:lp(.8,.1,o.tk),rip:o.rip,ria:o.ria*o.fade,ry:o.ry-.02,gl:q.glass,ckd:q.ckd,shn:q.shine,dk:st.dark?1:0,shd:q.shadow};for(const k in f)gl.uniform1f(U[k],f[k]);for(const k in c)gl.uniform3fv(U[k],c[k]);gl.drawArrays(gl.TRIANGLES,0,3)}
+
+let t=0,run=false,last=0;
+const at=()=>(marks(Q())[5]-.28)/O.speed,end=()=>at()+O.open;
+function frame(){const a=at(),x=cl((t-a)/O.open),tt=t<a?t*O.speed:marks(Q())[5]-.28+Math.min(.279,x*.9),r=Math.min(1.5,devicePixelRatio||1);st.dark=$('phone').classList.contains('dark');
+ render(tt,Math.round(380*r),Math.round(780*r));const y=cl((x-.2)/.8),w=y*y*(3-2*y),c=440*(1+O.soft)*w,b=60+440*O.soft,m=y?`radial-gradient(circle at 50% 50%,transparent ${Math.max(0,c-b*w)}px,#000 ${c+1}px)`:'none',s=cv.style;s.maskImage=s.webkitMaskImage=m;s.opacity=x>.8?(1-x)*5:1}
+function loop(ms){if(!run)return;t+=Math.min(.1,(ms-last)/1000);last=ms;if(t>=end()){run=false;cv.hidden=true;return}frame();requestAnimationFrame(loop)}
+function open(){if(!gl)return;t=0;cv.hidden=false;frame();if(!run){run=true;requestAnimationFrame(x=>{last=x;loop(x)})}}
+cv.onclick=()=>{t=Math.max(t,at())};$('again').onclick=open;
+// 좁은 화면에서는 휴대폰 그림이 화면 폭에 맞게 줄어들어요
+const fit=()=>$('phone').style.setProperty('--fit',Math.min(1,(document.documentElement.clientWidth-48)/380));addEventListener('resize',fit);fit();
+// 휴대폰이 화면에 보일 때 한 번 재생해요
+if(gl&&!matchMedia('(prefers-reduced-motion:reduce)').matches){cv.hidden=false;frame();const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();open()}},{threshold:.4});io.observe($('phone'))}
+})()</script>
 </body>
 </html>
