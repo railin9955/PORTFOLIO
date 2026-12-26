@@ -5,8 +5,24 @@
   const root = document.documentElement;
   const script = document.currentScript;
   const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+  const css = getComputedStyle(root);
+  // 전용 링크(c/…)에서는 대표색 조절이 추가되고, 저장 값도 링크마다 따로 보관함
+  const themed = Boolean(css.getPropertyValue('--brand').trim());
   // [변수, 이름, 최소, 최대, 간격, 단위]
   const GROUPS = {
+    ...(themed && {
+      '이 링크의 색': [
+        ['--brand', '대표색', , , , 'hex'],
+        ['--deep', '짙은 배경과 글자색', , , , 'hex'],
+        ['--point', '강조 글자색', , , , 'hex'],
+        ['--video-color', '첫 화면 영상 색', , , , 'hex'],
+      ],
+      '색 섞기': [
+        ['--tint', '연한 단계 진하기', .4, 2, .05, '배'],
+        ['--mid', '중간 단계에 대표색 섞기', 0, 1.2, .05, '배'],
+        ['--video-tint', '영상에 색 입히기', 0, 1, .05, ''],
+      ],
+    }),
     '첫 화면': [
       ['--hero-h', '높이', 60, 100, 1, '%'],
       ['--hero-title', '제목 최대 크기', 48, 128, 1, 'px'],
@@ -39,7 +55,7 @@
       ['--embed-zoom', '화면 배율 (PC)', .6, 1, .01, '배'],
       ['--embed-gap', '두 화면 사이 (PC)', 48, 240, 4, 'px'],
     ],
-    '배경색 (블루 50~900)': [
+    [themed ? '배경색 (50~900 단계)' : '배경색 (블루 50~900)']: [
       ['--c-planner', '스터디 플래너', 0, 9, 1, 'color', '--on-planner'],
       ['--c-vibe', '바이브 코딩', 0, 9, 1, 'color', '--on-vibe'],
       ['--c-tax', '연말정산', 0, 4, 1, 'color', '--on-tax'],
@@ -64,9 +80,9 @@
     ],
   };
   const PARAMS = Object.values(GROUPS).flat();
-  const css = getComputedStyle(root);
   const read = ([k, , , , , unit]) => {
     const v = css.getPropertyValue(k).trim();
+    if (unit === 'hex') return v.toUpperCase();
     if (unit !== 'color') return Number(v);
     return STEPS.findIndex(s => css.getPropertyValue(`--blue-${s}`).trim().toLowerCase() === v.toLowerCase());
   };
@@ -77,7 +93,7 @@
     '역동적으로': { '--hero-title': 112, '--hero-zoom': 1.2, '--stage-title': 92, '--stage-shrink': .16, '--stage-dim': .7, '--fan-angle': 16, '--fan-gap': 72, '--reveal-y': 80, '--marquee-dur': 18, '--glow-gap': 1, '--c-planner': 3 },
   };
   // 저장소를 못 쓰는 환경에서도 패널은 동작함
-  const KEY = 'portfolio-panel';
+  const KEY = themed ? `portfolio-panel:${location.pathname}` : 'portfolio-panel';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const store = load();
   let saved = store.presets || {};
@@ -85,14 +101,36 @@
   let before = false;
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ presets: saved, now })); return true; } catch { return false; } };
 
+  // 색 계산: 배경에 더 잘 보이는 글자색 고르기, HEX ↔ 색상·채도·밝기
+  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const lum = c => {
+    const probe = document.createElement('i'); probe.style.color = c; document.body.append(probe);
+    pen.fillStyle = getComputedStyle(probe).color; probe.remove(); pen.fillRect(0, 0, 1, 1);
+    const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * g + .0722 * b;
+  };
+  const onColor = bg => { const l = lum(bg) + .05; return 1.05 / l >= l / (lum('var(--text)') + .05) ? '#fff' : 'var(--text)'; };
+  const toHsl = hex => {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b), l = max - d / 2;
+    const h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, d ? d / (1 - Math.abs(2 * l - 1)) * 100 : 0, l * 100].map(Math.round);
+  };
+  const toHex = ([h, s, l]) => '#' + [0, 8, 4].map(n => {
+    const k = (n + h / 30) % 12, a = s / 100 * Math.min(l / 100, 1 - l / 100);
+    return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0');
+  }).join('').toUpperCase();
+
   function write(values) {
     PARAMS.forEach(([k, , , , , unit, on]) => {
       const v = values[k];
-      if (v === BASE[k]) { root.style.removeProperty(k); if (on) root.style.removeProperty(on); return; }
+      if (on) root.style.removeProperty(on);
+      if (v === BASE[k]) { root.style.removeProperty(k); return; }
       root.style.setProperty(k, unit === 'color' ? `var(--blue-${STEPS[v]})` : v);
-      // 배경이 밝으면(50~600) 진한 글자, 어두우면(700~900) 흰 글자
-      if (on) root.style.setProperty(on, v < 7 ? 'var(--text)' : '#fff');
     });
+    // 배경색이나 대표색이 바뀌면 흰 글자와 진한 글자 중 더 잘 보이는 쪽을 씀
+    const recolored = themed && ['--brand', '--deep', '--tint', '--mid'].some(k => values[k] !== BASE[k]);
+    PARAMS.forEach(([k, , , , , , on]) => { if (on && (recolored || values[k] !== BASE[k])) root.style.setProperty(on, onColor(`var(${k})`)); });
     window.dispatchEvent(new Event('resize'));
   }
 
@@ -120,6 +158,9 @@
     output{font-variant-numeric:tabular-nums;color:#1565C0;font-weight:600;display:flex;align-items:center;gap:6px}
     output i{width:14px;height:14px;border-radius:4px;box-shadow:0 0 0 1px rgba(7,26,58,.2)}
     input[type=range]{grid-column:1/-1;width:100%;height:24px;margin:0;accent-color:#1565C0}
+    fieldset{min-width:0;border:0;margin:0;padding:0 0 12px}legend{padding:0 0 6px;font-weight:600}
+    fieldset div{display:flex;align-items:center;gap:8px;margin-bottom:6px}fieldset div i{width:36px;height:36px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(7,26,58,.2)}
+    fieldset label{grid-template-columns:36px 1fr 44px;align-items:center;padding:0;gap:8px}fieldset input[type=range]{grid-column:2;grid-row:1}fieldset output{grid-column:3;justify-content:flex-end}
     footer{display:flex;gap:6px;padding:10px 16px;border-top:1px solid #dbe6f3}footer button{flex:1}
     .msg{min-height:0;color:#44546b;font-size:13px}.msg:empty{display:none}
     textarea{width:100%;height:120px;font:13px/1.5 monospace;border:1px solid #90CAF9;border-radius:7px;color:inherit;background:#fff}
@@ -142,13 +183,39 @@
   const $ = s => ui.querySelector(s);
   const say = t => { $('.msg').textContent = t; clearTimeout(say.t); say.t = setTimeout(() => $('.msg').textContent = '', 4000); };
 
+  // 색 하나: HEX 입력 + 색상·채도·밝기 슬라이더
+  const colors = {};
+  function colorRow(k, name) {
+    const box = document.createElement('fieldset'), title = document.createElement('legend'), text = document.createElement('input'), chip = document.createElement('i');
+    title.textContent = name;
+    Object.assign(text, { type: 'text', maxLength: 7, spellcheck: false, ariaLabel: `${name} HEX` });
+    const set = hex => { setBefore(false); now[k] = hex; chip.style.background = hex; write(now); persist(); };
+    const bars = [['색상', 360, '°'], ['채도', 100, '%'], ['밝기', 100, '%']].map(([n, max, u]) => {
+      const l = document.createElement('label'), out = document.createElement('output'), i = document.createElement('input');
+      Object.assign(i, { type: 'range', min: 0, max, step: 1, ariaLabel: `${name} ${n}` });
+      i.addEventListener('input', () => { out.textContent = i.value + u; text.value = toHex(bars.map(b => Number(b.i.value))); set(text.value); });
+      l.append(n, out, i); return { l, i, out, u };
+    });
+    const sync = hex => { text.value = hex; chip.style.background = hex; toHsl(hex).forEach((v, n) => { bars[n].i.value = v; bars[n].out.textContent = v + bars[n].u; }); };
+    text.addEventListener('change', () => {
+      const m = text.value.trim().match(/^#?([0-9a-f]{6})$/i);
+      if (!m) { text.value = now[k]; return say('#EA002C처럼 여섯 자리 색상 코드를 적어 주세요.'); }
+      sync(`#${m[1].toUpperCase()}`); set(text.value);
+    });
+    const line = document.createElement('div'); line.append(chip, text);
+    box.append(title, line, ...bars.map(b => b.l));
+    colors[k] = sync;
+    return box;
+  }
+
   // 슬라이더
   const inputs = {};
   Object.entries(GROUPS).forEach(([title, list], gi) => {
     const d = document.createElement('details'); d.open = gi < 3;
     const s = document.createElement('summary'); s.textContent = title; d.append(s);
     list.forEach(p => {
-      const [k, name, min, max, step] = p;
+      const [k, name, min, max, step, unit] = p;
+      if (unit === 'hex') return d.append(colorRow(k, name));
       const l = document.createElement('label'), out = document.createElement('output'), i = document.createElement('input');
       Object.assign(i, { type: 'range', min, max, step, id: k.slice(2) });
       i.addEventListener('input', () => { setBefore(false); now[k] = Number(i.value); show(); write(now); persist(); });
@@ -157,12 +224,13 @@
     $('.body').append(d);
   });
   function show() {
+    Object.entries(colors).forEach(([k, sync]) => sync(now[k]));
     Object.entries(inputs).forEach(([k, { i, out, p }]) => {
       i.value = now[k];
       if (p[5] === 'color') {
         const c = document.createElement('i'); c.style.background = css.getPropertyValue(`--blue-${STEPS[now[k]]}`);
         out.replaceChildren(c, String(STEPS[now[k]]));
-        i.setAttribute('aria-valuetext', `블루 ${STEPS[now[k]]}`);
+        i.setAttribute('aria-valuetext', `${STEPS[now[k]]} 단계`);
       } else out.textContent = `${now[k]}${p[5]}`;
     });
   }
@@ -219,10 +287,12 @@
     document.querySelectorAll('.hero *, .index').forEach(el => el.getAnimations().forEach(a => { a.cancel(); a.play(); }));
   });
   $('#copy').addEventListener('click', async () => {
-    const t = PARAMS.map(([k, , , , , u, on]) => u === 'color'
-      ? `  ${k}: var(--blue-${STEPS[now[k]]});\n  ${on}: ${now[k] < 7 ? 'var(--text)' : '#fff'};`
+    // 전용 링크에서는 색 값과, 기본값에서 바꾼 나머지 값만 복사
+    const own = new Set(themed ? Object.values(GROUPS).slice(0, 2).flat().map(p => p[0]) : []);
+    const t = PARAMS.filter(([k, , , , , u]) => !themed || u === 'color' || own.has(k) || now[k] !== BASE[k]).map(([k, , , , , u, on]) => u === 'color'
+      ? `  ${k}: var(--blue-${STEPS[now[k]]});\n  ${on}: ${css.getPropertyValue(on).trim() === '#fff' ? '#fff' : 'var(--text)'};`
       : `  ${k}: ${now[k]};`).join('\n');
-    try { await navigator.clipboard.writeText(t); say('복사했어요. style.css 맨 위 :root 안의 값과 바꿔 주세요.'); }
+    try { await navigator.clipboard.writeText(t); say(themed ? '복사했어요. 이 링크 폴더의 index.html에서 :root 안의 값과 바꿔 주세요.' : '복사했어요. style.css 맨 위 :root 안의 값과 바꿔 주세요.'); }
     catch { const a = $('textarea'); a.hidden = false; a.value = t; a.select(); say('아래 값을 직접 복사해 주세요.'); }
   });
   $('#min').addEventListener('click', e => {

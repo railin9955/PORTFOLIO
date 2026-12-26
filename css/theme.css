@@ -1,0 +1,38 @@
+/* =========================================
+   전용 링크(c/…)에서만 쓰는 색 — 메인 주소에서는 불러오지 않아요
+   c/…/index.html 의 --brand, --deep 두 색으로 50~900 단계를 만들어
+   style.css의 팔레트 자리(--blue-50 ~ --blue-900)에 넣어요
+   ========================================= */
+:root {
+  --blue-50:  color-mix(in oklab, var(--brand) calc(9% * var(--tint)), #fff);
+  --blue-100: color-mix(in oklab, var(--brand) calc(20% * var(--tint)), #fff);
+  --blue-200: color-mix(in oklab, var(--brand) calc(42% * var(--tint)), #fff);
+  --blue-300: color-mix(in oklab, var(--brand) 64%, #fff);
+  --blue-400: color-mix(in oklab, var(--brand) 84%, #fff);
+  --blue-500: var(--brand);
+  --blue-600: color-mix(in oklab, var(--brand) calc(80% * var(--mid)), var(--deep));
+  --blue-700: color-mix(in oklab, var(--brand) calc(56% * var(--mid)), var(--deep));
+  --blue-800: color-mix(in oklab, var(--brand) calc(30% * var(--mid)), var(--deep));
+  --blue-900: var(--deep);
+
+  --bg-dark: color-mix(in oklab, var(--deep) 52%, #000);
+  --text: color-mix(in oklab, var(--deep) 40%, #0b0b0b);
+  --text-sub: color-mix(in oklab, var(--deep) 40%, #4a4a4a);
+  --line: color-mix(in oklab, var(--brand) 12%, #e6e6e6);
+  --accent: var(--brand);
+  --accent-2: var(--point);
+}
+
+/* 첫 화면 영상: 색을 뺀 뒤 전용 색을 입힘 */
+.hero { isolation: isolate; }
+.hero__video { z-index: -1; }
+.hero::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(120deg, var(--deep), var(--video-color));
+  mix-blend-mode: color; opacity: var(--video-tint);
+}
+.header:not(.is-scrolled) .logo span, .menu-open .logo span, .hero__title em, .stage--cocopo .tag { color: var(--point); }
+.phone { box-shadow: 0 30px 60px -24px rgba(0,0,0,.55); }
+.panel-shot img { box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 40px 90px -20px color-mix(in srgb, var(--brand) 45%, transparent); }
+.embed__cover:hover { background: rgba(0,0,0,.12); }
+.embed__bar > * { box-shadow: 0 10px 30px -8px rgba(0,0,0,.6); }

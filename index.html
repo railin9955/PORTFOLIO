@@ -271,12 +271,12 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=20261224a"></script>
+  <script src="js/main.js?v=20261226a"></script>
   <!-- 개발용 컨트롤 패널: 주소 끝에 ?dev 를 붙였을 때만 열려요. 방문자에게는 보이지 않아요 -->
   <script>
     if (new URLSearchParams(location.search).has('dev')) {
       const s = document.createElement('script');
-      s.src = 'js/panel.js?v=20261224a';
+      s.src = document.querySelector('script[src*="js/main.js"]').src.replace('main.js', 'panel.js');
       document.body.append(s);
     }
   </script>
