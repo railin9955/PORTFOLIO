@@ -69,6 +69,7 @@
     [themed ? '배경색 (50~900 단계)' : '배경색 (블루 50~900)']: [
       ['--c-planner', '스터디 플래너', 0, 9, 1, 'color', '--on-planner'],
       ['--c-replay', '로그 리플북', 0, 9, 1, 'color', '--on-replay'],
+      ['--replay-accent', '리플북 편집기 강조색', 7, 9, 1, 'color'],
       ['--c-vibe', '바이브 코딩', 0, 9, 1, 'color', '--on-vibe'],
       ['--c-tax', '연말정산', 0, 4, 1, 'color', '--on-tax'],
       ['--c-contact', 'Contact', 0, 9, 1, 'color', '--on-contact'],
@@ -303,7 +304,7 @@
     // 전용 링크에서는 색 값과, 기본값에서 바꾼 나머지 값만 복사
     const own = new Set(themed ? Object.values(GROUPS).slice(0, 2).flat().map(p => p[0]) : []);
     const t = PARAMS.filter(([k, , , , , u]) => !themed || u === 'color' || own.has(k) || now[k] !== BASE[k]).map(([k, , , , , u, on]) => u === 'color'
-      ? `  ${k}: var(--blue-${STEPS[now[k]]});\n  ${on}: ${css.getPropertyValue(on).trim() === '#fff' ? '#fff' : 'var(--text)'};`
+      ? `  ${k}: var(--blue-${STEPS[now[k]]});` + (on ? `\n  ${on}: ${css.getPropertyValue(on).trim() === '#fff' ? '#fff' : 'var(--text)'};` : '')
       : `  ${k}: ${now[k]};`).join('\n');
     try { await navigator.clipboard.writeText(t); say(themed ? '복사했어요. 이 링크 폴더의 index.html에서 :root 안의 값과 바꿔 주세요.' : '복사했어요. style.css 맨 위 :root 안의 값과 바꿔 주세요.'); }
     catch { const a = $('textarea'); a.hidden = false; a.value = t; a.select(); say('아래 값을 직접 복사해 주세요.'); }

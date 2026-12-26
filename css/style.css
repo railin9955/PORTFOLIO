@@ -81,7 +81,8 @@
 
   /* 무대 배경색 */
   --c-planner: var(--blue-800);
-  --c-replay: var(--blue-200);
+  --c-replay: var(--blue-100);
+  --replay-accent: var(--blue-800);  /* 리플북 편집기 안의 강조색 */
   --c-vibe: var(--blue-900);
   --c-tax: var(--blue-100);
   --c-contact: var(--blue-900);

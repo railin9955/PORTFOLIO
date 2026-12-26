@@ -26,7 +26,8 @@
   try {
     const res = await get(base, { cache: 'no-cache' });
     if (!res.ok) throw new Error(res.status);
-    const html = (await res.text()).replace(/(<(?:link|script|img)\b[^>]*?\s(?:src|href)=")(?!#|\/|[a-z]+:)/g, `$1${base}`);
+    const html = (await res.text()).replace(/(<(?:link|script|img)\b[^>]*?\s(?:src|href)=")(?!#|\/|[a-z]+:)/g, `$1${base}`)
+      .replace('<script>boot()', () => `<script src="${new URL('accent.js?v=1', location.href).href}"><\/script><script>boot()`);
     document.open();
     document.write(html);
     document.close();
