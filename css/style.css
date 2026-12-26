@@ -81,7 +81,7 @@
 
   /* 무대 배경색 */
   --c-planner: var(--blue-800);
-  --c-replay: var(--blue-100);
+  --c-replay: var(--blue-200);
   --c-vibe: var(--blue-900);
   --c-tax: var(--blue-100);
   --c-contact: var(--blue-900);
