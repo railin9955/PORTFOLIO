@@ -27,7 +27,8 @@
     const res = await get(base, { cache: 'no-cache' });
     if (!res.ok) throw new Error(res.status);
     const html = (await res.text()).replace(/(<(?:link|script|img)\b[^>]*?\s(?:src|href)=")(?!#|\/|[a-z]+:)/g, `$1${base}`)
-      .replace('<script>boot()', () => `<script src="${new URL('accent.js?v=1', location.href).href}"><\/script><script>boot()`);
+      // 편집기의 마지막 스크립트(시작 코드) 바로 앞에 색을 맞추는 코드를 넣음
+      .replace(/<script\b(?![\s\S]*<script\b)/, tag => `<script src="${new URL('accent.js?v=1', location.href).href}"><\/script>${tag}`);
     document.open();
     document.write(html);
     document.close();
