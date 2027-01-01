@@ -68,7 +68,8 @@ function updateStages() {
   }
 }
 window.addEventListener('scroll', () => { stageTick ||= requestAnimationFrame(updateStages); }, { passive: true });
-new ResizeObserver(measureStages).observe(document.querySelector('.work'));
+const stageSize = new ResizeObserver(measureStages);
+document.querySelectorAll('.work, .hobby').forEach(s => stageSize.observe(s));
 window.addEventListener('resize', measureStages);
 
 // 키보드로 이동할 때 덮여 있는 무대의 버튼이 가려지지 않게 함
