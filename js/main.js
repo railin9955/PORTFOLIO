@@ -57,7 +57,7 @@ function updateStages() {
   const vh = window.innerHeight;
   const tops = stages.map(s => s.getBoundingClientRect().top);
   stages.forEach((s, i) => {
-    const next = tops[i + 1];
+    const next = stages[i + 1]?.parentElement === s.parentElement ? tops[i + 1] : undefined;  // 같은 묶음 안에서만 덮임
     const cover = next === undefined ? 0 : Math.min(Math.max(1 - next / vh, 0), 1);
     s.style.setProperty('--cover', cover.toFixed(3));
   });
